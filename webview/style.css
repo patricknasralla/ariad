@@ -77,3 +77,83 @@ button.primary {
 button.primary:hover {
 	background: var(--vscode-button-hoverBackground);
 }
+
+.walkthrough header {
+	position: sticky;
+	top: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 0;
+	background: var(--vscode-sideBar-background);
+}
+
+.position {
+	flex: 1;
+	text-align: center;
+	color: var(--vscode-descriptionForeground);
+}
+
+button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+h1 {
+	margin: 8px 0;
+	font-size: 1.2em;
+}
+
+h3 {
+	margin: 10px 0 4px;
+	font-size: 1em;
+}
+
+.meta,
+.empty {
+	color: var(--vscode-descriptionForeground);
+}
+
+code {
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.9em;
+	padding: 0 3px;
+	border-radius: 3px;
+	background: var(--vscode-textCodeBlock-background);
+	overflow-wrap: anywhere;
+}
+
+a {
+	color: var(--vscode-textLink-foreground);
+}
+
+.field {
+	margin: 4px 0;
+}
+
+.label {
+	font-weight: 600;
+}
+
+.anchors {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.diagram {
+	padding: 8px;
+	overflow-x: auto;
+	border: 1px dashed var(--vscode-panel-border);
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.85em;
+}
+
+.entry-block {
+	padding-left: 8px;
+	border-left: 2px solid var(--vscode-panel-border);
+}
+
+ul.skip li {
+	margin: 3px 0;
+}

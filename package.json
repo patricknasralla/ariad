@@ -40,7 +40,8 @@
 		"vscode:prepublish": "npm run build"
 	},
 	"dependencies": {
-		"preact": "^11.2.0"
+		"preact": "^11.2.0",
+		"snarkdown": "^2.0.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.9",

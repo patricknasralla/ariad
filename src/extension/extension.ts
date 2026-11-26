@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
 import { discover } from "./walkthrough-files";
 import { createGit } from "./git";
+import { Session } from "./session";
 import { WalkthroughView } from "./view";
 
 export async function activate(
@@ -10,14 +11,31 @@ export async function activate(
 	const root = vscode.workspace.workspaceFolders?.[0]?.uri;
 	if (!root) return;
 	const git = await createGit();
+	const session = new Session(context.workspaceState, root);
+	await session.restore();
 
 	let refreshCount = 0;
 	const refresh = async () => {
 		// A slower, older refresh must not overwrite a newer one.
 		const count = ++refreshCount;
+		const current = session.current();
+		if (current) {
+			view.post({
+				type: "walkthrough",
+				model: current.walkthrough,
+				page: current.page,
+			});
+			return;
+		}
 		const branch = git.branch();
 		const list = await discover(root, branch);
-		if (count === refreshCount) view.post({ type: "list", branch, ...list });
+		if (count === refreshCount && !session.current())
+			view.post({ type: "list", branch, ...list });
+	};
+
+	const open = async (uri: vscode.Uri) => {
+		await session.open(uri, git.branch());
+		await refresh();
 	};
 
 	const onWebviewMessage = (message: WebviewMessage) => {
@@ -27,13 +45,22 @@ export async function activate(
 				void refresh();
 				break;
 			case "openPicker":
-				void vscode.window.showOpenDialog({
-					defaultUri: root,
-					canSelectMany: false,
-					filters: { Markdown: ["md"] },
-				});
+				void vscode.window
+					.showOpenDialog({
+						defaultUri: root,
+						canSelectMany: false,
+						filters: { Markdown: ["md"] },
+					})
+					.then((uris) => uris?.[0] && open(uris[0]));
 				break;
 			case "open":
+				void open(session.uri(message.path));
+				break;
+			case "page":
+				void session.setPage(message.page).then(refresh);
+				break;
+			case "close":
+				void session.close().then(refresh);
 				break;
 		}
 	};

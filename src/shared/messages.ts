@@ -1,12 +1,14 @@
 import type { WalkthroughList } from "../core/discovery";
+import type { Walkthrough } from "../core/walkthrough/model";
 
-export type HostMessage = {
-	type: "list";
-	branch: string | undefined;
-} & WalkthroughList;
+export type HostMessage =
+	| ({ type: "list"; branch: string | undefined } & WalkthroughList)
+	| { type: "walkthrough"; model: Walkthrough; page: number };
 
 export type WebviewMessage =
 	| { type: "ready" }
 	| { type: "open"; path: string }
 	| { type: "openPicker" }
-	| { type: "refresh" };
+	| { type: "refresh" }
+	| { type: "close" }
+	| { type: "page"; page: number };

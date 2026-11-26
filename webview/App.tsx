@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { HostMessage } from "../src/shared/messages";
 import { List } from "./components/List";
+import { WalkthroughPage } from "./components/WalkthroughPage";
 import { post } from "./vscode";
 
 export function App() {
@@ -14,5 +15,6 @@ export function App() {
 	}, []);
 
 	if (!state) return null;
+	if (state.type === "walkthrough") return <WalkthroughPage {...state} />;
 	return <List {...state} />;
 }
