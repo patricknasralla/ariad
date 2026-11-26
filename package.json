@@ -1,0 +1,58 @@
+{
+	"name": "ariad",
+	"displayName": "Ariad",
+	"description": "Guided code reviews from code-skills walkthrough files.",
+	"version": "0.0.1",
+	"publisher": "patrick-nasralla",
+	"private": true,
+	"engines": {
+		"vscode": "^1.106.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"extensionDependencies": [
+		"vscode.git"
+	],
+	"main": "./dist/extension.js",
+	"contributes": {
+		"viewsContainers": {
+			"secondarySidebar": [
+				{
+					"id": "ariad",
+					"title": "Ariad",
+					"icon": "media/ariad.svg"
+				}
+			]
+		},
+		"views": {
+			"ariad": [
+				{
+					"type": "webview",
+					"id": "ariad.walkthrough",
+					"name": "Walkthrough"
+				}
+			]
+		}
+	},
+	"scripts": {
+		"build": "vite build -c vite.webview.config.mts && vite build -c vite.extension.config.mts",
+		"vscode:prepublish": "npm run build"
+	},
+	"dependencies": {
+		"preact": "^11.2.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.9",
+		"@preact/preset-vite": "^2.10.6",
+		"@types/mocha": "^10.0.10",
+		"@types/node": "^22.20.7",
+		"@types/vscode": "~1.106.0",
+		"@vscode/test-cli": "^0.0.15",
+		"@vscode/test-electron": "^3.1.0",
+		"@vscode/vsce": "^4.1.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
+	}
+}
