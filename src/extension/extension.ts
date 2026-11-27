@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
 import { firstAnchor } from "../core/walkthrough/first-anchor";
 import { discover } from "./walkthrough-files";
+import { registerDiffMode } from "./diff-mode";
 import { createGit } from "./git";
 import { openAnchor } from "./navigate";
 import { Session } from "./session";
@@ -16,6 +17,17 @@ export async function activate(
 	const git = await createGit();
 	const session = new Session(context.workspaceState, root);
 	await session.restore(git.branch());
+	// The open walkthrough's `Base`; undefined unless open (not frozen).
+	const openBase = () => {
+		const state = session.state;
+		return state.kind === "open" ? state.cached.base : undefined;
+	};
+	const diffMode = registerDiffMode(git, openBase, () => void refresh());
+	const openIn = (anchor: string) => {
+		const base = openBase();
+		if (base === undefined) return;
+		void openAnchor(root, anchor, { git, base, diff: diffMode.on });
+	};
 
 	let refreshCount = 0;
 	// Projects the session state onto the view, the context key and the file watcher.
@@ -35,6 +47,7 @@ export async function activate(
 				model: state.cached,
 				page: state.page,
 				frozen: state.kind === "frozen",
+				diff: diffMode.on,
 			});
 			return;
 		}
@@ -53,7 +66,7 @@ export async function activate(
 		const state = session.state;
 		if (state.kind !== "open") return;
 		const anchor = firstAnchor(state.cached, state.page);
-		if (anchor) void openAnchor(root, anchor);
+		if (anchor) openIn(anchor);
 	};
 
 	const open = async (uri: vscode.Uri) => {
@@ -115,14 +128,13 @@ export async function activate(
 				});
 				break;
 			case "anchor":
-				if (session.state.kind === "open")
-					void openAnchor(root, message.anchor);
+				openIn(message.anchor);
 				break;
 			case "node":
 				if (session.state.kind !== "open") break;
 				void session.setPage(message.stop).then(() => {
 					void refresh();
-					void openAnchor(root, message.anchor);
+					openIn(message.anchor);
 				});
 				break;
 			case "mermaidError": {
@@ -136,6 +148,9 @@ export async function activate(
 			}
 			case "close":
 				void session.close().then(refresh);
+				break;
+			case "diff":
+				void diffMode.set(message.on);
 				break;
 		}
 	};
@@ -156,6 +171,7 @@ export async function activate(
 	void refresh();
 	context.subscriptions.push(
 		git,
+		diffMode,
 		watcher,
 		{ dispose: () => fileWatcher?.watcher.dispose() },
 		// The watcher can miss files inside directories created by one `mkdir -p`.

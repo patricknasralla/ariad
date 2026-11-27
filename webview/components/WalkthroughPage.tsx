@@ -5,7 +5,7 @@ import { Summary } from "./Summary";
 
 type Props = Extract<HostMessage, { type: "walkthrough" }>;
 
-export function WalkthroughPage({ model, page, frozen }: Props) {
+export function WalkthroughPage({ model, page, frozen, diff }: Props) {
 	const last = model.stops.length;
 	const stop = model.stops[page - 1];
 	return (
@@ -31,6 +31,16 @@ export function WalkthroughPage({ model, page, frozen }: Props) {
 					onClick={() => post({ type: "page", page: page + 1 })}
 				>
 					›
+				</button>
+				<button
+					type="button"
+					class={diff ? "toggle on" : "toggle"}
+					title="Ariad: diff the editor's file against the walkthrough's Base"
+					aria-pressed={diff}
+					disabled={frozen}
+					onClick={() => post({ type: "diff", on: !diff })}
+				>
+					Diff
 				</button>
 				<button
 					type="button"

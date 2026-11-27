@@ -3,7 +3,13 @@ import type { Walkthrough } from "../core/walkthrough/model";
 
 export type HostMessage =
 	| ({ type: "list"; branch: string | undefined } & WalkthroughList)
-	| { type: "walkthrough"; model: Walkthrough; page: number; frozen: boolean };
+	| {
+			type: "walkthrough";
+			model: Walkthrough;
+			page: number;
+			frozen: boolean;
+			diff: boolean;
+	  };
 
 export type WebviewMessage =
 	| { type: "ready" }
@@ -11,6 +17,7 @@ export type WebviewMessage =
 	| { type: "openPicker" }
 	| { type: "refresh" }
 	| { type: "close" }
+	| { type: "diff"; on: boolean }
 	| { type: "page"; page: number }
 	| { type: "anchor"; anchor: string }
 	| { type: "node"; stop: number; anchor: string }

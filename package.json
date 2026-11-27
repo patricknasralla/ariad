@@ -33,6 +33,48 @@
 					"name": "Walkthrough"
 				}
 			]
+		},
+		"commands": [
+			{
+				"command": "ariad.diffOn",
+				"title": "Ariad: Show Diff Against Base",
+				"icon": {
+					"light": "media/diff-on-light.svg",
+					"dark": "media/diff-on-dark.svg"
+				}
+			},
+			{
+				"command": "ariad.diffOff",
+				"title": "Ariad: Show Plain File",
+				"icon": {
+					"light": "media/diff-off-light.svg",
+					"dark": "media/diff-off-dark.svg"
+				}
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "ariad.diffOn",
+					"when": "ariad.walkthroughOpen && !ariad.diffMode",
+					"group": "navigation@-10"
+				},
+				{
+					"command": "ariad.diffOff",
+					"when": "ariad.walkthroughOpen && ariad.diffMode",
+					"group": "navigation@-10"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "ariad.diffOn",
+					"when": "ariad.walkthroughOpen && !ariad.diffMode"
+				},
+				{
+					"command": "ariad.diffOff",
+					"when": "ariad.walkthroughOpen && ariad.diffMode"
+				}
+			]
 		}
 	},
 	"scripts": {

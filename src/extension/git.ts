@@ -4,6 +4,7 @@ import * as vscode from "vscode";
 interface GitApi {
 	readonly repositories: Repository[];
 	readonly onDidOpenRepository: vscode.Event<Repository>;
+	toGitUri(uri: vscode.Uri, ref: string): vscode.Uri;
 }
 
 interface Repository {
@@ -16,6 +17,8 @@ interface Repository {
 export interface Git extends vscode.Disposable {
 	branch(): string | undefined;
 	readonly onBranchChange: vscode.Event<void>;
+	/** A `git:` URI for the file's content at `ref`; reading it throws if the file is absent there. */
+	gitUri(uri: vscode.Uri, ref: string): vscode.Uri;
 }
 
 /** Tracks the workspace's single repository, which may open after activation. */
@@ -51,6 +54,7 @@ export async function createGit(): Promise<Git> {
 	return {
 		branch: () => branch,
 		onBranchChange: emitter.event,
+		gitUri: (uri, ref) => api.toGitUri(uri, ref),
 		dispose: () => {
 			for (const d of disposables) d.dispose();
 		},
