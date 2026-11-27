@@ -6,16 +6,25 @@ import {
 	WalkthroughParseError,
 } from "../core/walkthrough/parse";
 
-/** `path` is repo-storedPath, or absolute for a file outside the workspace. */
+/**
+ * `path` is repo-relative, or absolute for a file outside the workspace.
+ * `branch` is the branch at open time. `cached` is the last parsed walkthrough.
+ */
 export type SessionState =
 	| { kind: "none" }
-	| { kind: "open"; path: string; branch: string | undefined; page: number };
+	| {
+			kind: "open" | "frozen";
+			path: string;
+			branch: string | undefined;
+			page: number;
+			cached: Walkthrough;
+	  };
+
+type Active = Exclude<SessionState, { kind: "none" }>;
 
 const KEY = "ariad.session";
 
 export class Session {
-	private walkthrough: Walkthrough | undefined;
-
 	constructor(
 		private readonly memento: vscode.Memento,
 		private readonly root: vscode.Uri,
@@ -25,47 +34,57 @@ export class Session {
 		return this.memento.get<SessionState>(KEY, { kind: "none" });
 	}
 
-	/** The open walkthrough and page, if any. */
-	current(): { walkthrough: Walkthrough; page: number } | undefined {
+	/**
+	 * After a reload: re-parses if live, else freezes on the cached walkthrough.
+	 * An `undefined` branch counts as live: git may not have reported it yet, and `sync` runs once it does.
+	 */
+	async restore(branch: string | undefined): Promise<void> {
 		const state = this.state;
-		if (state.kind !== "open" || !this.walkthrough) return undefined;
-		return { walkthrough: this.walkthrough, page: state.page };
+		if (state.kind === "none") return;
+		if (await this.live(state, branch ?? state.branch))
+			await this.reparse(state, state.page);
+		else await this.freeze(state);
 	}
 
-	/** Re-parses the persisted walkthrough after a reload. */
-	async restore(): Promise<void> {
+	/** Freezes when the branch or file no longer matches; unfreezes (re-parsing) when both do. */
+	async sync(branch: string | undefined): Promise<void> {
 		const state = this.state;
-		if (state.kind !== "open") return;
-		this.walkthrough = await this.parse(state.path);
-		if (!this.walkthrough) await this.close();
-		else if (state.page > this.walkthrough.stops.length) await this.setPage(0);
+		if (state.kind === "none") return;
+		const live = await this.live(state, branch);
+		if (!live && state.kind === "open") await this.freeze(state);
+		else if (live && state.kind === "frozen")
+			await this.reparse(state, state.page);
+	}
+
+	/** The file changed on disk: re-parse at page 0. Closes on a parse error. */
+	async reload(): Promise<void> {
+		const state = this.state;
+		if (state.kind === "open") await this.reparse(state, 0);
 	}
 
 	/** Shows the parse error and stays closed on failure. */
 	async open(uri: vscode.Uri, branch: string | undefined): Promise<void> {
 		const storedPath = vscode.workspace.asRelativePath(uri, false);
-		const walkthrough = await this.parse(storedPath);
-		if (!walkthrough) return;
-		this.walkthrough = walkthrough;
+		const cached = await this.parse(storedPath);
+		if (!cached) return;
 		await this.memento.update(KEY, {
 			kind: "open",
 			path: storedPath,
 			branch,
 			page: 0,
+			cached,
 		} satisfies SessionState);
 	}
 
 	async setPage(page: number): Promise<void> {
 		const state = this.state;
-		if (state.kind !== "open" || !this.walkthrough) return;
-		const last = this.walkthrough.stops.length;
-		const clamped = Math.max(0, Math.min(page, last));
+		if (state.kind !== "open") return;
+		const clamped = Math.max(0, Math.min(page, state.cached.stops.length));
 		if (clamped === state.page) return;
 		await this.memento.update(KEY, { ...state, page: clamped });
 	}
 
 	async close(): Promise<void> {
-		this.walkthrough = undefined;
 		await this.memento.update(KEY, { kind: "none" } satisfies SessionState);
 	}
 
@@ -73,6 +92,35 @@ export class Session {
 		return path.isAbsolute(storedPath)
 			? vscode.Uri.file(storedPath)
 			: vscode.Uri.joinPath(this.root, storedPath);
+	}
+
+	private async live(
+		state: Active,
+		branch: string | undefined,
+	): Promise<boolean> {
+		if (branch !== state.branch) return false;
+		try {
+			await vscode.workspace.fs.stat(this.uri(state.path));
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	private async freeze(state: Active): Promise<void> {
+		await this.memento.update(KEY, { ...state, kind: "frozen" });
+	}
+
+	/** Keeps `page` if still in range, else 0. */
+	private async reparse(state: Active, page: number): Promise<void> {
+		const cached = await this.parse(state.path);
+		if (!cached) return this.close();
+		await this.memento.update(KEY, {
+			...state,
+			kind: "open",
+			cached,
+			page: page > cached.stops.length ? 0 : page,
+		});
 	}
 
 	private async parse(storedPath: string): Promise<Walkthrough | undefined> {

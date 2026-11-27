@@ -5,7 +5,7 @@ import { Summary } from "./Summary";
 
 type Props = Extract<HostMessage, { type: "walkthrough" }>;
 
-export function WalkthroughPage({ model, page }: Props) {
+export function WalkthroughPage({ model, page, frozen }: Props) {
 	const last = model.stops.length;
 	const stop = model.stops[page - 1];
 	return (
@@ -15,7 +15,7 @@ export function WalkthroughPage({ model, page }: Props) {
 					type="button"
 					class="icon"
 					title="Back"
-					disabled={page === 0}
+					disabled={frozen || page === 0}
 					onClick={() => post({ type: "page", page: page - 1 })}
 				>
 					‹
@@ -27,7 +27,7 @@ export function WalkthroughPage({ model, page }: Props) {
 					type="button"
 					class="icon"
 					title="Forward"
-					disabled={page === last}
+					disabled={frozen || page === last}
 					onClick={() => post({ type: "page", page: page + 1 })}
 				>
 					›
@@ -41,7 +41,16 @@ export function WalkthroughPage({ model, page }: Props) {
 					✕
 				</button>
 			</header>
-			{stop ? <Stop stop={stop} /> : <Summary model={model} />}
+			{frozen && (
+				<p class="frozen" role="alert">
+					Frozen: the branch changed or the walkthrough file is gone. Switch
+					back or restore the file to continue, or Close.
+				</p>
+			)}
+			{/* A disabled fieldset disables every button inside; Mermaid checks it on click. */}
+			<fieldset disabled={frozen}>
+				{stop ? <Stop stop={stop} /> : <Summary model={model} />}
+			</fieldset>
 		</div>
 	);
 }

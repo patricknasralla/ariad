@@ -172,3 +172,21 @@ button.anchor:hover code {
 ul.skip li {
 	margin: 3px 0;
 }
+
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+fieldset:disabled .diagram g.node.clickable {
+	cursor: default;
+}
+
+.frozen {
+	margin: 4px 0;
+	padding: 6px 8px;
+	border: 1px solid var(--vscode-inputValidation-warningBorder);
+	color: var(--vscode-editorWarning-foreground);
+}

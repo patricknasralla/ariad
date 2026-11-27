@@ -1,3 +1,4 @@
+import * as path from "node:path";
 import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
 import { firstAnchor } from "../core/walkthrough/first-anchor";
@@ -14,30 +15,44 @@ export async function activate(
 	if (!root) return;
 	const git = await createGit();
 	const session = new Session(context.workspaceState, root);
-	await session.restore();
+	await session.restore(git.branch());
 
 	let refreshCount = 0;
+	// Projects the session state onto the view, the context key and the file watcher.
 	const refresh = async () => {
 		// A slower, older refresh must not overwrite a newer one.
 		const count = ++refreshCount;
-		const current = session.current();
-		if (current) {
+		const state = session.state;
+		watchOpenFile();
+		void vscode.commands.executeCommand(
+			"setContext",
+			"ariad.walkthroughOpen",
+			state.kind === "open",
+		);
+		if (state.kind !== "none") {
 			view.post({
 				type: "walkthrough",
-				model: current.walkthrough,
-				page: current.page,
+				model: state.cached,
+				page: state.page,
+				frozen: state.kind === "frozen",
 			});
 			return;
 		}
 		const branch = git.branch();
 		const list = await discover(root, branch);
-		if (count === refreshCount && !session.current())
+		if (count === refreshCount && session.state.kind === "none")
 			view.post({ type: "list", branch, ...list });
 	};
 
+	const sync = async () => {
+		await session.sync(git.branch());
+		await refresh();
+	};
+
 	const jump = () => {
-		const current = session.current();
-		const anchor = current && firstAnchor(current.walkthrough, current.page);
+		const state = session.state;
+		if (state.kind !== "open") return;
+		const anchor = firstAnchor(state.cached, state.page);
 		if (anchor) void openAnchor(root, anchor);
 	};
 
@@ -45,6 +60,34 @@ export async function activate(
 		await session.open(uri, git.branch());
 		await refresh();
 		jump();
+	};
+
+	// One watcher on the open walkthrough file, which may be outside the workspace.
+	let fileWatcher:
+		| { path: string; watcher: vscode.FileSystemWatcher }
+		| undefined;
+	const watchOpenFile = () => {
+		const state = session.state;
+		const watched = state.kind === "none" ? undefined : state.path;
+		if (fileWatcher?.path === watched) return;
+		fileWatcher?.watcher.dispose();
+		fileWatcher = undefined;
+		if (!watched) return;
+		const uri = session.uri(watched);
+		const watcher = vscode.workspace.createFileSystemWatcher(
+			new vscode.RelativePattern(
+				vscode.Uri.file(path.dirname(uri.fsPath)),
+				path.basename(uri.fsPath),
+			),
+		);
+		watcher.onDidChange(async () => {
+			await session.reload();
+			await refresh();
+			jump();
+		});
+		watcher.onDidCreate(sync);
+		watcher.onDidDelete(sync);
+		fileWatcher = { path: watched, watcher };
 	};
 
 	const onWebviewMessage = (message: WebviewMessage) => {
@@ -72,9 +115,11 @@ export async function activate(
 				});
 				break;
 			case "anchor":
-				void openAnchor(root, message.anchor);
+				if (session.state.kind === "open")
+					void openAnchor(root, message.anchor);
 				break;
 			case "node":
+				if (session.state.kind !== "open") break;
 				void session.setPage(message.stop).then(() => {
 					void refresh();
 					void openAnchor(root, message.anchor);
@@ -82,7 +127,7 @@ export async function activate(
 				break;
 			case "mermaidError": {
 				const state = session.state;
-				const where = state.kind === "open" ? `${state.path}: ` : "";
+				const where = state.kind === "none" ? "" : `${state.path}: `;
 				void vscode.window.showErrorMessage(
 					`Ariad: ${where}diagram failed to render: ${message.message}`,
 				);
@@ -97,24 +142,27 @@ export async function activate(
 
 	const view = new WalkthroughView(context.extensionUri, onWebviewMessage);
 	// Fast `mkdir -p` / `rm -r` are reported as one event on the top new or deleted
-	// folder, so the glob covers `docs` and `.agent-temp` themselves.
+	// folder, so the glob covers `docs` and `.agent-temp` themselves. Such a delete
+	// can take the open walkthrough with it, so it syncs the session too.
 	const watcher = vscode.workspace.createFileSystemWatcher(
 		new vscode.RelativePattern(root, "{docs,.agent-temp}/**"),
 		false,
 		true,
 		false,
 	);
-	watcher.onDidCreate(refresh);
-	watcher.onDidDelete(refresh);
+	watcher.onDidCreate(sync);
+	watcher.onDidDelete(sync);
 
+	void refresh();
 	context.subscriptions.push(
 		git,
 		watcher,
+		{ dispose: () => fileWatcher?.watcher.dispose() },
 		// The watcher can miss files inside directories created by one `mkdir -p`.
 		vscode.window.onDidChangeWindowState((state) => {
-			if (state.focused) void refresh();
+			if (state.focused) void sync();
 		}),
-		git.onBranchChange(refresh),
+		git.onBranchChange(sync),
 		vscode.window.registerWebviewViewProvider(WalkthroughView.id, view),
 	);
 }

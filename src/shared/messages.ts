@@ -3,7 +3,7 @@ import type { Walkthrough } from "../core/walkthrough/model";
 
 export type HostMessage =
 	| ({ type: "list"; branch: string | undefined } & WalkthroughList)
-	| { type: "walkthrough"; model: Walkthrough; page: number };
+	| { type: "walkthrough"; model: Walkthrough; page: number; frozen: boolean };
 
 export type WebviewMessage =
 	| { type: "ready" }

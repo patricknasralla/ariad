@@ -33,9 +33,11 @@ export function Mermaid({ diagram }: { diagram: Diagram }) {
 					const node = nodes.get(element.textContent?.trim() ?? "");
 					if (!node) continue;
 					element.classList.add("clickable");
-					element.addEventListener("click", () =>
-						post({ type: "node", stop: node.stop, anchor: node.anchor }),
-					);
+					element.addEventListener("click", () => {
+						// Listeners outlive a freeze, which only re-renders the enclosing fieldset.
+						if (container.closest("fieldset:disabled")) return;
+						post({ type: "node", stop: node.stop, anchor: node.anchor });
+					});
 				}
 			},
 			(e: unknown) => {
