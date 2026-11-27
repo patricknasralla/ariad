@@ -22,7 +22,7 @@ These are judgement calls.
 ## Style
 
 - Comment only the non-obvious; don't restate the code.
-- One-line docstring only when it states what the signature can't: input format, return shape, or key/complex behaviour.
+- Docstring only when it states what the signature can't: input format, return shape, or key/complex behaviour. One line where possible; longer when needed.
 - Keep modules small, with one responsibility.
 - Locally used helpers can stay in the module.
 - Split complex modules into nested submodules.
