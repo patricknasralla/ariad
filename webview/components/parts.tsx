@@ -2,7 +2,6 @@ import type { ComponentChildren } from "preact";
 import snarkdown from "snarkdown";
 import type {
 	Decision as DecisionModel,
-	Diagram as DiagramModel,
 	WeakSpot as WeakSpotModel,
 } from "../../src/core/walkthrough/model";
 import { post } from "../vscode";
@@ -58,11 +57,6 @@ export function Anchors({ anchors }: { anchors: string[] }) {
 			))}
 		</span>
 	);
-}
-
-/** Placeholder until Mermaid rendering lands. */
-export function Diagram({ diagram }: { diagram: DiagramModel }) {
-	return <pre class="diagram">{diagram.source}</pre>;
 }
 
 export function Empty() {

@@ -74,6 +74,21 @@ export async function activate(
 			case "anchor":
 				void openAnchor(root, message.anchor);
 				break;
+			case "node":
+				void session.setPage(message.stop).then(() => {
+					void refresh();
+					void openAnchor(root, message.anchor);
+				});
+				break;
+			case "mermaidError": {
+				const state = session.state;
+				const where = state.kind === "open" ? `${state.path}: ` : "";
+				void vscode.window.showErrorMessage(
+					`Ariad: ${where}diagram failed to render: ${message.message}`,
+				);
+				void session.close().then(refresh);
+				break;
+			}
 			case "close":
 				void session.close().then(refresh);
 				break;

@@ -12,4 +12,6 @@ export type WebviewMessage =
 	| { type: "refresh" }
 	| { type: "close" }
 	| { type: "page"; page: number }
-	| { type: "anchor"; anchor: string };
+	| { type: "anchor"; anchor: string }
+	| { type: "node"; stop: number; anchor: string }
+	| { type: "mermaidError"; message: string };

@@ -1,13 +1,6 @@
 import type { Stop as StopModel } from "../../src/core/walkthrough/model";
-import {
-	Anchors,
-	Decision,
-	Diagram,
-	Empty,
-	Field,
-	Prose,
-	WeakSpot,
-} from "./parts";
+import { Anchors, Decision, Empty, Field, Prose, WeakSpot } from "./parts";
+import { Mermaid } from "./Mermaid";
 
 export function Stop({ stop }: { stop: StopModel }) {
 	return (
@@ -24,7 +17,7 @@ export function Stop({ stop }: { stop: StopModel }) {
 			<Field label="Tests">
 				{stop.tests.length === 0 ? "none" : <Anchors anchors={stop.tests} />}
 			</Field>
-			{stop.diagram && <Diagram diagram={stop.diagram} />}
+			{stop.diagram && <Mermaid diagram={stop.diagram} />}
 			<h2>Decisions</h2>
 			{stop.decisions.length === 0 && <Empty />}
 			{stop.decisions.map((d) => (

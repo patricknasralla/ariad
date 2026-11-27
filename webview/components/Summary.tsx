@@ -1,5 +1,6 @@
 import type { Walkthrough } from "../../src/core/walkthrough/model";
-import { AnchorLink, Decision, Diagram, Empty, Prose } from "./parts";
+import { Mermaid } from "./Mermaid";
+import { AnchorLink, Decision, Empty, Prose } from "./parts";
 
 export function Summary({ model }: { model: Walkthrough }) {
 	return (
@@ -13,7 +14,7 @@ export function Summary({ model }: { model: Walkthrough }) {
 				{model.context}
 			</p>
 			<Prose markdown={model.summary} block />
-			<Diagram diagram={model.diagram} />
+			<Mermaid diagram={model.diagram} />
 			<h2>Cross-cutting decisions</h2>
 			{model.decisions.length === 0 && <Empty />}
 			{model.decisions.map((d) => (

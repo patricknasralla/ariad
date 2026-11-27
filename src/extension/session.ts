@@ -59,10 +59,9 @@ export class Session {
 		const state = this.state;
 		if (state.kind !== "open" || !this.walkthrough) return;
 		const last = this.walkthrough.stops.length;
-		await this.memento.update(KEY, {
-			...state,
-			page: Math.max(0, Math.min(page, last)),
-		});
+		const clamped = Math.max(0, Math.min(page, last));
+		if (clamped === state.page) return;
+		await this.memento.update(KEY, { ...state, page: clamped });
 	}
 
 	async close(): Promise<void> {

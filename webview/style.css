@@ -156,11 +156,12 @@ button.anchor:hover code {
 }
 
 .diagram {
-	padding: 8px;
+	margin: 8px 0;
 	overflow-x: auto;
-	border: 1px dashed var(--vscode-panel-border);
-	font-family: var(--vscode-editor-font-family);
-	font-size: 0.85em;
+}
+
+.diagram g.node.clickable {
+	cursor: pointer;
 }
 
 .entry-block {
