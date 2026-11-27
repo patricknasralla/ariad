@@ -5,6 +5,7 @@ import type {
 	Diagram as DiagramModel,
 	WeakSpot as WeakSpotModel,
 } from "../../src/core/walkthrough/model";
+import { post } from "../vscode";
 
 // No sanitisation: walkthroughs are local files (spec: out of scope for the prototype).
 export function Prose({
@@ -37,11 +38,23 @@ export function Field({
 	);
 }
 
+export function AnchorLink({ anchor }: { anchor: string }) {
+	return (
+		<button
+			type="button"
+			class="anchor"
+			onClick={() => post({ type: "anchor", anchor })}
+		>
+			<code>{anchor}</code>
+		</button>
+	);
+}
+
 export function Anchors({ anchors }: { anchors: string[] }) {
 	return (
 		<span class="anchors">
 			{anchors.map((a) => (
-				<code key={a}>{a}</code>
+				<AnchorLink key={a} anchor={a} />
 			))}
 		</span>
 	);

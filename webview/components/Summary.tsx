@@ -1,5 +1,5 @@
 import type { Walkthrough } from "../../src/core/walkthrough/model";
-import { Decision, Diagram, Empty, Prose } from "./parts";
+import { AnchorLink, Decision, Diagram, Empty, Prose } from "./parts";
 
 export function Summary({ model }: { model: Walkthrough }) {
 	return (
@@ -24,7 +24,7 @@ export function Summary({ model }: { model: Walkthrough }) {
 			<ul class="skip">
 				{model.skip.map((s) => (
 					<li key={s.path}>
-						<code>{s.path}</code>: <Prose markdown={s.why} />
+						<AnchorLink anchor={s.path} />: <Prose markdown={s.why} />
 					</li>
 				))}
 			</ul>

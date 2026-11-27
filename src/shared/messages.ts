@@ -11,4 +11,5 @@ export type WebviewMessage =
 	| { type: "openPicker" }
 	| { type: "refresh" }
 	| { type: "close" }
-	| { type: "page"; page: number };
+	| { type: "page"; page: number }
+	| { type: "anchor"; anchor: string };

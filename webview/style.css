@@ -135,6 +135,20 @@ a {
 	font-weight: 600;
 }
 
+button.anchor {
+	padding: 0;
+	border: none;
+	background: none;
+	color: var(--vscode-textLink-foreground);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+button.anchor:hover code {
+	text-decoration: underline;
+}
+
 .anchors {
 	display: inline-flex;
 	flex-wrap: wrap;

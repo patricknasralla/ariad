@@ -1,7 +1,9 @@
 import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
+import { firstAnchor } from "../core/walkthrough/first-anchor";
 import { discover } from "./walkthrough-files";
 import { createGit } from "./git";
+import { openAnchor } from "./navigate";
 import { Session } from "./session";
 import { WalkthroughView } from "./view";
 
@@ -33,9 +35,16 @@ export async function activate(
 			view.post({ type: "list", branch, ...list });
 	};
 
+	const jump = () => {
+		const current = session.current();
+		const anchor = current && firstAnchor(current.walkthrough, current.page);
+		if (anchor) void openAnchor(root, anchor);
+	};
+
 	const open = async (uri: vscode.Uri) => {
 		await session.open(uri, git.branch());
 		await refresh();
+		jump();
 	};
 
 	const onWebviewMessage = (message: WebviewMessage) => {
@@ -57,7 +66,13 @@ export async function activate(
 				void open(session.uri(message.path));
 				break;
 			case "page":
-				void session.setPage(message.page).then(refresh);
+				void session.setPage(message.page).then(() => {
+					void refresh();
+					jump();
+				});
+				break;
+			case "anchor":
+				void openAnchor(root, message.anchor);
 				break;
 			case "close":
 				void session.close().then(refresh);
