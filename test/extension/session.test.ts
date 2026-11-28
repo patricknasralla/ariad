@@ -4,18 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { Session } from "../../src/extension/session";
-
-function memento(): vscode.Memento {
-	const values = new Map<string, unknown>();
-	return {
-		keys: () => [...values.keys()],
-		get: <T>(key: string, fallback?: T) =>
-			(values.has(key) ? values.get(key) : fallback) as T,
-		update: async (key: string, value: unknown) => {
-			values.set(key, value);
-		},
-	};
-}
+import { memento } from "./memento";
 
 suite("Session freeze", () => {
 	let file: string;

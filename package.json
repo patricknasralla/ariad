@@ -50,6 +50,28 @@
 					"light": "media/diff-off-light.svg",
 					"dark": "media/diff-off-dark.svg"
 				}
+			},
+			{
+				"command": "ariad.comment.create",
+				"title": "Add Comment"
+			},
+			{
+				"command": "ariad.comment.edit",
+				"title": "Edit",
+				"icon": "$(edit)"
+			},
+			{
+				"command": "ariad.comment.delete",
+				"title": "Delete",
+				"icon": "$(trash)"
+			},
+			{
+				"command": "ariad.comment.save",
+				"title": "Save"
+			},
+			{
+				"command": "ariad.comment.cancel",
+				"title": "Cancel"
 			}
 		],
 		"menus": {
@@ -73,6 +95,57 @@
 				{
 					"command": "ariad.diffOff",
 					"when": "ariad.walkthroughOpen && ariad.diffMode"
+				},
+				{
+					"command": "ariad.comment.create",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.edit",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.delete",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.save",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.cancel",
+					"when": "false"
+				}
+			],
+			"comments/commentThread/context": [
+				{
+					"command": "ariad.comment.create",
+					"group": "inline",
+					"when": "commentController == ariad && commentThreadIsEmpty"
+				}
+			],
+			"comments/comment/title": [
+				{
+					"command": "ariad.comment.edit",
+					"group": "inline@1",
+					"when": "commentController == ariad"
+				},
+				{
+					"command": "ariad.comment.delete",
+					"group": "inline@2",
+					"when": "commentController == ariad"
+				}
+			],
+			"comments/comment/context": [
+				{
+					"command": "ariad.comment.cancel",
+					"group": "inline@1",
+					"when": "commentController == ariad"
+				},
+				{
+					"command": "ariad.comment.save",
+					"group": "inline@2",
+					"when": "commentController == ariad"
 				}
 			]
 		}

@@ -1,11 +1,12 @@
 import type { HostMessage } from "../../src/shared/messages";
 import { post } from "../vscode";
+import { Footer } from "./Footer";
 import { Stop } from "./Stop";
 import { Summary } from "./Summary";
 
 type Props = Extract<HostMessage, { type: "walkthrough" }>;
 
-export function WalkthroughPage({ model, page, frozen, diff }: Props) {
+export function WalkthroughPage({ model, page, frozen, diff, footer }: Props) {
 	const last = model.stops.length;
 	const stop = model.stops[page - 1];
 	return (
@@ -51,16 +52,19 @@ export function WalkthroughPage({ model, page, frozen, diff }: Props) {
 					✕
 				</button>
 			</header>
-			{frozen && (
-				<p class="frozen" role="alert">
-					Frozen: the branch changed or the walkthrough file is gone. Switch
-					back or restore the file to continue, or Close.
-				</p>
-			)}
-			{/* A disabled fieldset disables every button inside; Mermaid checks it on click. */}
-			<fieldset disabled={frozen}>
-				{stop ? <Stop stop={stop} /> : <Summary model={model} />}
-			</fieldset>
+			<div class="content">
+				{frozen && (
+					<p class="frozen" role="alert">
+						Frozen: the branch changed or the walkthrough file is gone. Switch
+						back or restore the file to continue, or Close.
+					</p>
+				)}
+				{/* A disabled fieldset disables every button inside; Mermaid checks it on click. */}
+				<fieldset disabled={frozen}>
+					{stop ? <Stop stop={stop} /> : <Summary model={model} />}
+				</fieldset>
+			</div>
+			<Footer general={footer.general} frozen={frozen} />
 		</div>
 	);
 }

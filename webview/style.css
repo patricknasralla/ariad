@@ -78,9 +78,19 @@ button.primary:hover {
 	background: var(--vscode-button-hoverBackground);
 }
 
+/* Header and footer stay put; only the page between them scrolls. */
+.walkthrough {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+}
+
+.content {
+	flex: 1;
+	overflow-y: auto;
+}
+
 .walkthrough header {
-	position: sticky;
-	top: 0;
 	display: flex;
 	align-items: center;
 	gap: 4px;
@@ -202,4 +212,39 @@ fieldset:disabled .diagram g.node.clickable {
 	padding: 6px 8px;
 	border: 1px solid var(--vscode-inputValidation-warningBorder);
 	color: var(--vscode-editorWarning-foreground);
+}
+
+.footer {
+	padding: 6px 0 8px;
+	border-top: 1px solid var(--vscode-panel-border);
+}
+
+.footer textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 4em;
+	resize: vertical;
+	padding: 4px;
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+	border: 1px solid var(--vscode-input-border, transparent);
+}
+
+.footer .buttons {
+	display: flex;
+	gap: 6px;
+}
+
+.footer .buttons button {
+	flex: 1;
+	margin-top: 6px;
+	padding: 4px;
+	border: none;
+	border-radius: 2px;
+}
+
+button.secondary {
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
 }

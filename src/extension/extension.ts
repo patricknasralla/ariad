@@ -3,7 +3,9 @@ import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
 import { firstAnchor } from "../core/walkthrough/first-anchor";
 import { discover } from "./walkthrough-files";
+import { Comments, registerCommentCommands } from "./comments";
 import { registerDiffMode } from "./diff-mode";
+import { Drafts } from "./drafts";
 import { createGit } from "./git";
 import { openAnchor } from "./navigate";
 import { Session } from "./session";
@@ -17,11 +19,14 @@ export async function activate(
 	const git = await createGit();
 	const session = new Session(context.workspaceState, root);
 	await session.restore(git.branch());
-	// The open walkthrough's `Base`; undefined unless open (not frozen).
-	const openBase = () => {
+	const drafts = new Drafts(context.workspaceState);
+	// The open walkthrough; undefined unless open (not frozen).
+	const openWalkthrough = () => {
 		const state = session.state;
-		return state.kind === "open" ? state.cached.base : undefined;
+		return state.kind === "open" ? state.cached : undefined;
 	};
+	const openBase = () => openWalkthrough()?.base;
+	const comments = new Comments(root, git, drafts, openWalkthrough);
 	const diffMode = registerDiffMode(git, openBase, () => void refresh());
 	const openIn = (anchor: string) => {
 		const base = openBase();
@@ -30,12 +35,13 @@ export async function activate(
 	};
 
 	let refreshCount = 0;
-	// Projects the session state onto the view, the context key and the file watcher.
+	// Projects the session state onto the view, the context key, the file watcher and the comment threads.
 	const refresh = async () => {
 		// A slower, older refresh must not overwrite a newer one.
 		const count = ++refreshCount;
 		const state = session.state;
 		watchOpenFile();
+		comments.sync();
 		void vscode.commands.executeCommand(
 			"setContext",
 			"ariad.walkthroughOpen",
@@ -48,6 +54,7 @@ export async function activate(
 				page: state.page,
 				frozen: state.kind === "frozen",
 				diff: diffMode.on,
+				footer: { general: drafts.value.general },
 			});
 			return;
 		}
@@ -67,6 +74,21 @@ export async function activate(
 		if (state.kind !== "open") return;
 		const anchor = firstAnchor(state.cached, state.page);
 		if (anchor) openIn(anchor);
+	};
+
+	// Drafts aren't kept across Close, so closing with any asks first.
+	const close = async () => {
+		if (!drafts.isEmpty) {
+			const choice = await vscode.window.showWarningMessage(
+				"Close the walkthrough and drop its draft comments?",
+				{ modal: true },
+				"Close",
+			);
+			if (choice !== "Close") return;
+			await drafts.clear();
+		}
+		await session.close();
+		await refresh();
 	};
 
 	const open = async (uri: vscode.Uri) => {
@@ -143,11 +165,14 @@ export async function activate(
 				void vscode.window.showErrorMessage(
 					`Ariad: ${where}diagram failed to render: ${message.message}`,
 				);
-				void session.close().then(refresh);
+				void close();
 				break;
 			}
 			case "close":
-				void session.close().then(refresh);
+				void close();
+				break;
+			case "general":
+				void drafts.setGeneral(message.text);
 				break;
 			case "diff":
 				void diffMode.set(message.on);
@@ -172,6 +197,8 @@ export async function activate(
 	context.subscriptions.push(
 		git,
 		diffMode,
+		comments,
+		registerCommentCommands(comments),
 		watcher,
 		{ dispose: () => fileWatcher?.watcher.dispose() },
 		// The watcher can miss files inside directories created by one `mkdir -p`.
