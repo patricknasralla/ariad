@@ -1,0 +1,250 @@
+body {
+	padding: 0 8px;
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.list header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 6px 0;
+}
+
+.branch {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+button.icon {
+	background: none;
+	border: none;
+	border-radius: 4px;
+	padding: 2px 6px;
+}
+
+button.icon:hover {
+	background: var(--vscode-toolbar-hoverBackground);
+}
+
+h2 {
+	margin: 8px 0 4px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	color: var(--vscode-descriptionForeground);
+}
+
+ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+button.entry {
+	width: 100%;
+	text-align: left;
+	background: none;
+	border: none;
+	padding: 3px 4px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+button.entry:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+
+button.primary {
+	width: 100%;
+	margin-top: 12px;
+	padding: 4px;
+	border: none;
+	border-radius: 2px;
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-button-background);
+}
+
+button.primary:hover {
+	background: var(--vscode-button-hoverBackground);
+}
+
+/* Header and footer stay put; only the page between them scrolls. */
+.walkthrough {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+}
+
+.content {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.walkthrough header {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 0;
+	background: var(--vscode-sideBar-background);
+}
+
+.position {
+	flex: 1;
+	text-align: center;
+	color: var(--vscode-descriptionForeground);
+}
+
+button.toggle {
+	padding: 1px 6px;
+	border: 1px solid var(--vscode-button-secondaryBackground);
+	border-radius: 4px;
+	background: none;
+}
+
+button.toggle.on {
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-button-background);
+	border-color: var(--vscode-button-background);
+}
+
+button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+h1 {
+	margin: 8px 0;
+	font-size: 1.2em;
+}
+
+h3 {
+	margin: 10px 0 4px;
+	font-size: 1em;
+}
+
+.meta,
+.empty {
+	color: var(--vscode-descriptionForeground);
+}
+
+code {
+	font-family: var(--vscode-editor-font-family);
+	font-size: 0.9em;
+	padding: 0 3px;
+	border-radius: 3px;
+	background: var(--vscode-textCodeBlock-background);
+	overflow-wrap: anywhere;
+}
+
+a {
+	color: var(--vscode-textLink-foreground);
+}
+
+.field {
+	margin: 4px 0;
+}
+
+.label {
+	font-weight: 600;
+}
+
+button.anchor {
+	padding: 0;
+	border: none;
+	background: none;
+	color: var(--vscode-textLink-foreground);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+button.anchor:hover code {
+	text-decoration: underline;
+}
+
+.anchors {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.diagram {
+	margin: 8px 0;
+	overflow-x: auto;
+}
+
+.diagram g.node.clickable {
+	cursor: pointer;
+}
+
+.entry-block {
+	padding-left: 8px;
+	border-left: 2px solid var(--vscode-panel-border);
+}
+
+ul.skip li {
+	margin: 3px 0;
+}
+
+fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+fieldset:disabled .diagram g.node.clickable {
+	cursor: default;
+}
+
+.frozen {
+	margin: 4px 0;
+	padding: 6px 8px;
+	border: 1px solid var(--vscode-inputValidation-warningBorder);
+	color: var(--vscode-editorWarning-foreground);
+}
+
+.footer {
+	padding: 6px 0 8px;
+	border-top: 1px solid var(--vscode-panel-border);
+}
+
+.footer textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 4em;
+	resize: vertical;
+	padding: 4px;
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+	border: 1px solid var(--vscode-input-border, transparent);
+}
+
+.footer .buttons {
+	display: flex;
+	gap: 6px;
+}
+
+.footer .buttons button {
+	flex: 1;
+	margin-top: 6px;
+	padding: 4px;
+	border: none;
+	border-radius: 2px;
+}
+
+button.secondary {
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
+}

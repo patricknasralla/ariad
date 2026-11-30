@@ -1,0 +1,186 @@
+{
+	"name": "ariad",
+	"displayName": "Ariad",
+	"description": "Guided code reviews from code-skills walkthrough files.",
+	"version": "0.0.1",
+	"publisher": "patrick-nasralla",
+	"private": true,
+	"engines": {
+		"vscode": "^1.106.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"extensionDependencies": [
+		"vscode.git"
+	],
+	"main": "./dist/extension.js",
+	"contributes": {
+		"configuration": {
+			"title": "Ariad",
+			"properties": {
+				"ariad.preamble": {
+					"type": "string",
+					"default": "These are code review comments on changes since the walkthrough's base commit. A `## General` section, if present, applies to the change as a whole rather than to any file or line; read it first. Every other comment refers to a file and a line range on one side:\n\n- new (unmarked): the current working-tree file. Line numbers refer to the file as it is now.\n- old (marked `(old: base commit version)`): the file as of the base commit. This code may since have been changed or removed - use it to understand what the reviewer is referring to; do not expect to find it in the working tree.\n\nEach comment shows the commented lines (marked `>`) with surrounding context. Columns are 1-based character positions. Code blocks inside a comment body are usually quoted from the selection; do not treat them as replacement code unless the comment says so. Address each comment.",
+					"editPresentation": "multilineText",
+					"markdownDescription": "Instructions for the agent at the top of an emitted task review (`.agent-temp/<branch>/reviews/<task-id>.md`)."
+				}
+			}
+		},
+		"viewsContainers": {
+			"secondarySidebar": [
+				{
+					"id": "ariad",
+					"title": "Ariad",
+					"icon": "media/ariad.svg"
+				}
+			]
+		},
+		"views": {
+			"ariad": [
+				{
+					"type": "webview",
+					"id": "ariad.walkthrough",
+					"name": "Walkthrough"
+				}
+			]
+		},
+		"commands": [
+			{
+				"command": "ariad.diffOn",
+				"title": "Ariad: Show Diff Against Base",
+				"icon": {
+					"light": "media/diff-on-light.svg",
+					"dark": "media/diff-on-dark.svg"
+				}
+			},
+			{
+				"command": "ariad.diffOff",
+				"title": "Ariad: Show Plain File",
+				"icon": {
+					"light": "media/diff-off-light.svg",
+					"dark": "media/diff-off-dark.svg"
+				}
+			},
+			{
+				"command": "ariad.comment.create",
+				"title": "Add Comment"
+			},
+			{
+				"command": "ariad.comment.edit",
+				"title": "Edit",
+				"icon": "$(edit)"
+			},
+			{
+				"command": "ariad.comment.delete",
+				"title": "Delete",
+				"icon": "$(trash)"
+			},
+			{
+				"command": "ariad.comment.save",
+				"title": "Save"
+			},
+			{
+				"command": "ariad.comment.cancel",
+				"title": "Cancel"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "ariad.diffOn",
+					"when": "ariad.walkthroughOpen && !ariad.diffMode",
+					"group": "navigation@-10"
+				},
+				{
+					"command": "ariad.diffOff",
+					"when": "ariad.walkthroughOpen && ariad.diffMode",
+					"group": "navigation@-10"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "ariad.diffOn",
+					"when": "ariad.walkthroughOpen && !ariad.diffMode"
+				},
+				{
+					"command": "ariad.diffOff",
+					"when": "ariad.walkthroughOpen && ariad.diffMode"
+				},
+				{
+					"command": "ariad.comment.create",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.edit",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.delete",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.save",
+					"when": "false"
+				},
+				{
+					"command": "ariad.comment.cancel",
+					"when": "false"
+				}
+			],
+			"comments/commentThread/context": [
+				{
+					"command": "ariad.comment.create",
+					"group": "inline",
+					"when": "commentController == ariad && commentThreadIsEmpty"
+				}
+			],
+			"comments/comment/title": [
+				{
+					"command": "ariad.comment.edit",
+					"group": "inline@1",
+					"when": "commentController == ariad"
+				},
+				{
+					"command": "ariad.comment.delete",
+					"group": "inline@2",
+					"when": "commentController == ariad"
+				}
+			],
+			"comments/comment/context": [
+				{
+					"command": "ariad.comment.cancel",
+					"group": "inline@1",
+					"when": "commentController == ariad"
+				},
+				{
+					"command": "ariad.comment.save",
+					"group": "inline@2",
+					"when": "commentController == ariad"
+				}
+			]
+		}
+	},
+	"scripts": {
+		"build": "vite build -c vite.webview.config.mts && vite build -c vite.extension.config.mts",
+		"vscode:prepublish": "npm run build"
+	},
+	"dependencies": {
+		"mermaid": "^12.3.0",
+		"preact": "^11.2.0",
+		"snarkdown": "^2.0.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.9",
+		"@preact/preset-vite": "^2.10.6",
+		"@types/mocha": "^10.0.10",
+		"@types/node": "^22.20.7",
+		"@types/vscode": "~1.106.0",
+		"@vscode/test-cli": "^0.0.15",
+		"@vscode/test-electron": "^3.1.0",
+		"@vscode/vsce": "^4.1.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
+	}
+}
