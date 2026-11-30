@@ -8,6 +8,7 @@ import { registerDiffMode } from "./diff-mode";
 import { Drafts } from "./drafts";
 import { createGit } from "./git";
 import { openAnchor } from "./navigate";
+import { PrReview } from "./pr-review";
 import { ReviewFiles, type ReviewTarget } from "./review-files";
 import { Session } from "./session";
 import { WalkthroughView } from "./view";
@@ -20,7 +21,7 @@ export async function activate(
 	const git = await createGit();
 	const session = new Session(context.workspaceState, root);
 	await session.restore(git.branch());
-	// Draft changes refresh the footer's Emit state.
+	// Draft changes refresh the footer's button states.
 	const drafts = new Drafts(context.workspaceState, () => void refresh());
 	// The open walkthrough; undefined unless open (not frozen).
 	const openWalkthrough = () => {
@@ -30,21 +31,24 @@ export async function activate(
 	const openBase = () => openWalkthrough()?.base;
 	const comments = new Comments(root, git, drafts, openWalkthrough);
 	const reviewFiles = new ReviewFiles(root, git, drafts, comments);
-	// The open task walkthrough that emit and restore act on.
+	const prReview = new PrReview(root, git, drafts, comments);
+	// The open walkthrough that emit, restore, copy and clear act on.
 	const reviewTarget = (): ReviewTarget | undefined => {
 		const state = session.state;
-		if (state.kind !== "open" || state.cached.mode !== "task") return;
-		if (state.branch === undefined) return;
+		if (state.kind !== "open" || state.branch === undefined) return;
 		return {
 			walkthrough: state.cached,
 			path: state.path,
 			branch: state.branch,
 		};
 	};
-	// Emit or restore failing (e.g. a commented file is gone) keeps the drafts.
-	const runReview = (run: (target: ReviewTarget) => Promise<void>) => {
+	// A failure (e.g. a commented file is gone) keeps the drafts.
+	const runReview = (
+		mode: "task" | "pr",
+		run: (target: ReviewTarget) => Promise<void>,
+	) => {
 		const target = reviewTarget();
-		if (!target) return;
+		if (target?.walkthrough.mode !== mode) return;
 		run(target).catch((e: unknown) => {
 			const message = e instanceof Error ? e.message : String(e);
 			void vscode.window.showErrorMessage(`Ariad: ${message}`);
@@ -72,7 +76,9 @@ export async function activate(
 		);
 		if (state.kind !== "none") {
 			const target = reviewTarget();
-			const canRestore = !!target && (await reviewFiles.canRestore(target));
+			const mode = state.cached.mode;
+			const canRestore =
+				mode === "task" && !!target && (await reviewFiles.canRestore(target));
 			if (count !== refreshCount) return;
 			view.post({
 				type: "walkthrough",
@@ -81,9 +87,11 @@ export async function activate(
 				frozen: state.kind === "frozen",
 				diff: diffMode.on,
 				footer: {
+					mode,
 					general: drafts.value.general,
 					canEmit: !!target && !drafts.isEmpty,
 					canRestore,
+					canClear: !!target && drafts.value.copiedSinceEdit,
 				},
 			});
 			return;
@@ -208,10 +216,16 @@ export async function activate(
 				void diffMode.set(message.on);
 				break;
 			case "emit":
-				runReview((target) => reviewFiles.emit(target));
+				runReview("task", (target) => reviewFiles.emit(target));
 				break;
 			case "restore":
-				runReview((target) => reviewFiles.restore(target));
+				runReview("task", (target) => reviewFiles.restore(target));
+				break;
+			case "copy":
+				runReview("pr", (target) => prReview.copy(target));
+				break;
+			case "clear":
+				runReview("pr", () => prReview.clear());
 				break;
 		}
 	};

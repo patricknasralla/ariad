@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { type HunkRanges, hunkRanges, newFileRanges } from "../core/hunks";
 import type { Draft } from "../core/review/model";
 import { type Span, selectionOf, spanOf } from "../core/review/selection";
 import type { Walkthrough } from "../core/walkthrough/model";
@@ -30,11 +31,16 @@ export class Comments implements vscode.Disposable {
 	// What the threads and ranges were last built for.
 	private shown: Pick<Walkthrough, "base" | "mode"> | undefined;
 	private readonly ranges: vscode.CommentingRangeProvider = {
-		provideCommentingRanges: (document) => {
+		provideCommentingRanges: async (document) => {
 			const open = this.openWalkthrough();
-			if (open?.mode !== "task" || !this.target(document.uri, open.base))
-				return [];
-			return [new vscode.Range(0, 0, document.lineCount - 1, 0)];
+			const target = open && this.target(document.uri, open.base);
+			if (!target) return [];
+			if (open.mode === "task")
+				return [new vscode.Range(0, 0, document.lineCount - 1, 0)];
+			const ranges = await this.hunks(target.file, open.base, document);
+			return ranges[target.side].map(
+				({ start, end }) => new vscode.Range(start - 1, 0, end - 1, 0),
+			);
 		},
 	};
 
@@ -136,6 +142,23 @@ export class Comments implements vscode.Disposable {
 		comment.mode = mode;
 		// Reassigning the comments is what makes VS Code re-render them.
 		comment.thread.comments = [comment];
+	}
+
+	private async hunks(
+		file: string,
+		base: string,
+		document: vscode.TextDocument,
+	): Promise<HunkRanges> {
+		const uri = vscode.Uri.joinPath(this.root, file);
+		// The git file system provider throws for a path absent at the ref.
+		const atBase = await vscode.workspace.fs
+			.stat(this.git.gitUri(uri, base))
+			.then(
+				() => true,
+				() => false,
+			);
+		if (!atBase) return newFileRanges(document.lineCount);
+		return hunkRanges(await this.git.diffWith(base, uri));
 	}
 
 	/** A working-tree file in the repo (`new`), or its `git:` document at `Base` (`old`). */

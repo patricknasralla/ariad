@@ -1,0 +1,61 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`renderPr: header, then the task render's sections 1`] = `
+"## Review: Team artifacts
+
+- Walkthrough: \`07-task-mode-comments\`
+- Base: 3f2c9e1a77b0c4d5e6f708192a3b4c5d6e7f8091
+- Reviewed at: 9a8b7c6d5e4f30211203f4e5d6c7b8a9f0e1d2c3
+
+## General
+
+Overall.
+
+## src/bar.py
+
+### #3 - lines 4-5 (old: base commit version)
+
+\`\`\`python
+  1 | line 1 text
+  2 | line 2 text
+  3 | line 3 text
+> 4 | line 4 text
+> 5 | line 5 text
+\`\`\`
+
+Was this removed on purpose?
+
+## src/foo.ts
+
+### #2 - line 2
+
+\`\`\`typescript
+  1 | line 1 text
+> 2 | line 2 text
+  3 | line 3 text
+  4 | line 4 text
+  5 | line 5 text
+\`\`\`
+
+Rename this.
+
+### #1 - line 8 col 6 - line 9 col 3
+
+\`\`\`typescript
+   5 | line 5 text
+   6 | line 6 text
+   7 | line 7 text
+>  8 | line 8 text
+>  9 | line 9 text
+  10 | line 10 text
+  11 | line 11 text
+  12 | line 12 text
+\`\`\`
+
+\`\`\`ts
+8 text
+lin
+\`\`\`
+Why?
+"
+`;

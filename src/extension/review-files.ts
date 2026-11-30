@@ -1,18 +1,15 @@
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { buildReview, type DraftSource } from "../core/review/build";
 import { merge } from "../core/review/merge";
 import { parseReviewSet } from "../core/review/model";
 import { renderTask } from "../core/review/render-task";
-import type { Walkthrough } from "../core/walkthrough/model";
-import { type Comments, draftUri } from "./comments";
+import { collectReview, type ReviewSource } from "./collect-review";
+import type { Comments } from "./comments";
 import type { Drafts } from "./drafts";
 import type { Git } from "./git";
 
 /** The open walkthrough with its stored path and the branch it was opened on. */
-export interface ReviewTarget {
-	walkthrough: Walkthrough;
-	path: string;
+export interface ReviewTarget extends ReviewSource {
 	branch: string;
 }
 
@@ -41,27 +38,11 @@ export class ReviewFiles {
 			);
 			if (choice !== "Overwrite") return;
 		}
-		const { walkthrough } = target;
-		const { general, comments } = this.drafts.value;
-		const sources = await Promise.all(
-			comments.map(async (draft): Promise<DraftSource> => {
-				const document = await vscode.workspace.openTextDocument(
-					draftUri(this.root, this.git, draft, walkthrough.base),
-				);
-				const lines = Array.from(
-					{ length: document.lineCount },
-					(_, i) => document.lineAt(i).text,
-				);
-				return { draft, language: document.languageId, lines };
-			}),
-		);
-		const set = buildReview(
-			{
-				walkthrough: { id: walkthrough.id, path: target.path },
-				base: { commit: walkthrough.base },
-			},
-			general,
-			sources,
+		const set = await collectReview(
+			this.root,
+			this.git,
+			target,
+			this.drafts.value,
 		);
 		const preamble = vscode.workspace
 			.getConfiguration("ariad")

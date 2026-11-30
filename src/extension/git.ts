@@ -9,14 +9,21 @@ interface GitApi {
 
 interface Repository {
 	readonly state: {
-		readonly HEAD: { readonly name?: string } | undefined;
+		readonly HEAD:
+			| { readonly name?: string; readonly commit?: string }
+			| undefined;
 		readonly onDidChange: vscode.Event<void>;
 	};
+	diffWith(ref: string, path: string): Promise<string>;
 }
 
 export interface Git extends vscode.Disposable {
 	branch(): string | undefined;
 	readonly onBranchChange: vscode.Event<void>;
+	/** Undefined before the repository opens or on an unborn branch. */
+	head(): string | undefined;
+	/** Unified diff of the file from `ref` to the working tree; empty for an untracked file or before the repository opens. */
+	diffWith(ref: string, uri: vscode.Uri): Promise<string>;
 	/** A `git:` URI for the file's content at `ref`; reading it throws if the file is absent there. */
 	gitUri(uri: vscode.Uri, ref: string): vscode.Uri;
 }
@@ -54,6 +61,9 @@ export async function createGit(): Promise<Git> {
 	return {
 		branch: () => branch,
 		onBranchChange: emitter.event,
+		head: () => repository?.state.HEAD?.commit,
+		diffWith: async (ref, uri) =>
+			repository ? repository.diffWith(ref, uri.fsPath) : "",
 		gitUri: (uri, ref) => api.toGitUri(uri, ref),
 		dispose: () => {
 			for (const d of disposables) d.dispose();

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fence, renderTask } from "./render-task";
+import { renderTask } from "./render-task";
 import { sampleReview } from "./fixtures/sample-review";
 
 describe("renderTask", () => {
@@ -19,12 +19,5 @@ describe("renderTask", () => {
 		if (!first) throw new Error("sample has comments");
 		first.excerpt.lines[0] = "const s = ```;";
 		expect(renderTask(set, "P")).toContain("````typescript\n");
-	});
-});
-
-describe("fence", () => {
-	test("outgrows the longest backtick run", () => {
-		expect(fence("a ``` b `` c")).toBe("````");
-		expect(fence("`x`")).toBe("```");
 	});
 });

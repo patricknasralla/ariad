@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 import * as vscode from "vscode";
+import { hunkRanges } from "../../src/core/hunks";
 import { Comments, type OpenWalkthrough } from "../../src/extension/comments";
 import { Drafts } from "../../src/extension/drafts";
 import { createGit, type Git } from "../../src/extension/git";
@@ -57,5 +58,26 @@ suite("commenting ranges", () => {
 		}
 		// A `git:` document at another ref isn't the base side.
 		assert.deepStrictEqual((await ranges(git.gitUri(file, "HEAD"))).result, []);
+	});
+
+	test("only the diff hunks in PR mode, per side; a file absent at Base is whole", async () => {
+		walkthrough = { base: BASE, mode: "pr" };
+		const changed = vscode.Uri.joinPath(root, "package.json");
+		const hunks = hunkRanges(await git.diffWith(BASE, changed));
+		const lines = (ranges: vscode.Range[]) =>
+			ranges.map((r) => [r.start.line + 1, r.end.line + 1]);
+		assert.ok(hunks.new.length > 0 && hunks.old.length > 0);
+		assert.deepStrictEqual(
+			lines((await ranges(changed)).result),
+			hunks.new.map((h) => [h.start, h.end]),
+		);
+		assert.deepStrictEqual(
+			lines((await ranges(git.gitUri(changed, BASE))).result),
+			hunks.old.map((h) => [h.start, h.end]),
+		);
+		// `comments.ts` was added after BASE.
+		const added = vscode.Uri.joinPath(root, "src/extension/comments.ts");
+		const { document, result } = await ranges(added);
+		assert.deepStrictEqual(lines(result), [[1, document.lineCount]]);
 	});
 });

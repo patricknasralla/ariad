@@ -15,5 +15,6 @@ export function merge(current: DraftSet, restored: ReviewSet): DraftSet {
 			.filter((text) => text.trim())
 			.join("\n\n"),
 		comments,
+		copiedSinceEdit: false,
 	};
 }

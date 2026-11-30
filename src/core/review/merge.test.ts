@@ -14,6 +14,7 @@ const current: DraftSet = {
 			body: "Another on the same line.",
 		},
 	],
+	copiedSinceEdit: false,
 };
 
 describe("merge", () => {

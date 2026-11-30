@@ -1,12 +1,26 @@
 import { useEffect, useRef } from "preact/hooks";
-import type { HostMessage } from "../../src/shared/messages";
+import type { Footer as Props } from "../../src/shared/messages";
 import { post } from "../vscode";
 
-type Props = Extract<HostMessage, { type: "walkthrough" }>["footer"] & {
-	frozen: boolean;
-};
+const BUTTONS = {
+	task: {
+		primary: { label: "Emit", type: "emit" },
+		secondary: { label: "Restore", type: "restore" },
+	},
+	pr: {
+		primary: { label: "To Clipboard", type: "copy" },
+		secondary: { label: "Clear", type: "clear" },
+	},
+} as const;
 
-export function Footer({ general, canEmit, canRestore, frozen }: Props) {
+export function Footer({
+	mode,
+	general,
+	canEmit,
+	canRestore,
+	canClear,
+	frozen,
+}: Props & { frozen: boolean }) {
 	const text = useRef<HTMLTextAreaElement>(null);
 	// Uncontrolled, so a host update that lags behind typing can't overwrite it;
 	// a value set by the host (e.g. a restore) applies unless the developer is typing.
@@ -14,6 +28,8 @@ export function Footer({ general, canEmit, canRestore, frozen }: Props) {
 		const area = text.current;
 		if (area && document.activeElement !== area) area.value = general;
 	}, [general]);
+	const { primary, secondary } = BUTTONS[mode];
+	const canSecondary = mode === "task" ? canRestore : canClear;
 	return (
 		<footer class="footer">
 			<textarea
@@ -27,17 +43,17 @@ export function Footer({ general, canEmit, canRestore, frozen }: Props) {
 					type="button"
 					class="primary"
 					disabled={frozen || !canEmit}
-					onClick={() => post({ type: "emit" })}
+					onClick={() => post({ type: primary.type })}
 				>
-					Emit
+					{primary.label}
 				</button>
 				<button
 					type="button"
 					class="secondary"
-					disabled={frozen || !canRestore}
-					onClick={() => post({ type: "restore" })}
+					disabled={frozen || !canSecondary}
+					onClick={() => post({ type: secondary.type })}
 				>
-					Restore
+					{secondary.label}
 				</button>
 			</div>
 		</footer>

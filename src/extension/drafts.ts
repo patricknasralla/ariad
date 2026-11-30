@@ -2,9 +2,9 @@ import type * as vscode from "vscode";
 import type { Draft, DraftSet } from "../core/review/model";
 
 const KEY = "ariad.drafts";
-const EMPTY: DraftSet = { general: "", comments: [] };
+const EMPTY: DraftSet = { general: "", comments: [], copiedSinceEdit: false };
 
-/** Draft comments in `workspaceState`, saved on every change. */
+/** Draft comments in `workspaceState`, saved on every change. Any change clears `copiedSinceEdit`. */
 export class Drafts {
 	constructor(
 		private readonly memento: vscode.Memento,
@@ -46,6 +46,12 @@ export class Drafts {
 		await this.save({ general });
 	}
 
+	/** Marks `copied` as copied, unless the drafts changed since it was read. */
+	async markCopied(copied: DraftSet): Promise<void> {
+		if (JSON.stringify(this.value) !== JSON.stringify(copied)) return;
+		await this.replace({ ...copied, copiedSinceEdit: true });
+	}
+
 	async clear(): Promise<void> {
 		await this.replace(EMPTY);
 	}
@@ -56,6 +62,10 @@ export class Drafts {
 	}
 
 	private save(change: Partial<DraftSet>) {
-		return this.replace({ ...this.value, ...change });
+		return this.replace({
+			...this.value,
+			...change,
+			copiedSinceEdit: false,
+		});
 	}
 }

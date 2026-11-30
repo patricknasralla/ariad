@@ -25,9 +25,11 @@ export interface Draft extends Anchor {
 	body: string;
 }
 
+/** `copiedSinceEdit`: PR mode copied the review and no draft has changed since. */
 export interface DraftSet {
 	general: string;
 	comments: Draft[];
+	copiedSinceEdit: boolean;
 }
 
 /** Contiguous lines from 1-based `start`: the selected lines plus context. */

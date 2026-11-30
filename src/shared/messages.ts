@@ -9,8 +9,17 @@ export type HostMessage =
 			page: number;
 			frozen: boolean;
 			diff: boolean;
-			footer: { general: string; canEmit: boolean; canRestore: boolean };
+			footer: Footer;
 	  };
+
+/** `canEmit` enables the primary button: Emit (task) or To Clipboard (PR). */
+export interface Footer {
+	mode: Walkthrough["mode"];
+	general: string;
+	canEmit: boolean;
+	canRestore: boolean;
+	canClear: boolean;
+}
 
 export type WebviewMessage =
 	| { type: "ready" }
@@ -22,6 +31,8 @@ export type WebviewMessage =
 	| { type: "general"; text: string }
 	| { type: "emit" }
 	| { type: "restore" }
+	| { type: "copy" }
+	| { type: "clear" }
 	| { type: "page"; page: number }
 	| { type: "anchor"; anchor: string }
 	| { type: "node"; stop: number; anchor: string }
