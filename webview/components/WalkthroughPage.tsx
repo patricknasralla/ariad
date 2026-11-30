@@ -6,7 +6,14 @@ import { Summary } from "./Summary";
 
 type Props = Extract<HostMessage, { type: "walkthrough" }>;
 
-export function WalkthroughPage({ model, page, frozen, diff, footer }: Props) {
+export function WalkthroughPage({
+	model,
+	page,
+	frozen,
+	diff,
+	footer,
+	changes,
+}: Props) {
 	const last = model.stops.length;
 	const stop = model.stops[page - 1];
 	return (
@@ -61,7 +68,11 @@ export function WalkthroughPage({ model, page, frozen, diff, footer }: Props) {
 				)}
 				{/* A disabled fieldset disables every button inside; Mermaid checks it on click. */}
 				<fieldset disabled={frozen}>
-					{stop ? <Stop stop={stop} /> : <Summary model={model} />}
+					{stop ? (
+						<Stop stop={stop} changes={changes} />
+					) : (
+						<Summary model={model} changes={changes} />
+					)}
 				</fieldset>
 			</div>
 			<Footer {...footer} frozen={frozen} />

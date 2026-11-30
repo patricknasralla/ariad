@@ -125,6 +125,7 @@ export class WalkthroughLines {
 		while (this.atHeading("#### ")) {
 			const { id, title } = this.entryHeading("D", stop);
 			const anchors = this.anchors("Anchors");
+			const tests = this.optionalAnchors("Tests");
 			const why = this.field("Why");
 			const alternatives = this.field("Alternatives");
 			const departure = this.peek()?.startsWith("- Departure: ")
@@ -134,6 +135,7 @@ export class WalkthroughLines {
 				id,
 				title,
 				anchors,
+				tests,
 				why,
 				alternatives,
 				departure,
@@ -171,12 +173,12 @@ export class WalkthroughLines {
 			`\`## Stop ${number}: <title>\``,
 		);
 		this.blank();
-		const lookFor = this.field("Look for");
-		const anchors = this.anchors("Anchors");
-		let tests: string[] = [];
-		if (this.peek() === "- Tests: none") this.i++;
-		else tests = this.anchors("Tests");
-		this.blank();
+		const anchor = this.backticked(this.field("Anchor"), "Anchor");
+		const narrative = this.narrative(
+			"Stop narrative",
+			(l) => l === "```mermaid" || l === "### Decisions",
+			"```mermaid or `### Decisions`",
+		);
 		const diagram = this.peek() === "```mermaid" ? this.mermaid() : undefined;
 		this.section("### Decisions");
 		const decisions = this.orNone(() => this.decisions(number));
@@ -186,13 +188,65 @@ export class WalkthroughLines {
 		return {
 			number,
 			title,
-			lookFor,
-			anchors,
-			tests,
+			anchor,
+			narrative,
 			diagram,
 			decisions,
 			weakSpots,
 		};
+	}
+
+	/**
+	 * Plain paragraphs up to the line `end` accepts, trimmed and non-empty.
+	 * Refuses headings, fences and list lines, since narratives are paragraphs only.
+	 */
+	narrative(
+		label: string,
+		end: (line: string) => boolean,
+		expected: string,
+	): string {
+		this.blank();
+		const start = this.index;
+		const prose: string[] = [];
+		for (let line = this.peek() ?? ""; !end(line); line = this.peek() ?? "") {
+			if (this.done()) this.fail(`${label} must end at ${expected}`, start);
+			if (/^ {0,3}#{1,6}(\s|$)/.test(line))
+				this.fail(`${label} can't contain a heading; expected ${expected}`);
+			if (/^ {0,3}(```|~~~)/.test(line))
+				this.fail(`${label} can't contain a fence other than \`\`\`mermaid`);
+			if (/^\s*([-*+]|\d+\.)\s/.test(line))
+				this.fail(`${label} can't contain a list`);
+			prose.push(this.next());
+		}
+		const text = prose.join("\n").trim();
+		if (!text) this.fail(`${label} is empty`, start);
+		return text;
+	}
+
+	/** Raw markdown up to `## Skip`; `undefined` for `None.`. */
+	manualTests(): string | undefined {
+		this.blank();
+		if (this.peek() === "None.") {
+			this.i++;
+			return undefined;
+		}
+		const start = this.index;
+		const body: string[] = [];
+		while (this.peek() !== "## Skip") {
+			if (this.i >= this.lines.length)
+				this.fail("Manual tests must end at `## Skip`", start);
+			body.push(this.next());
+		}
+		const text = body.join("\n").trim();
+		if (!text) this.fail("expected Manual tests content or `None.`", start);
+		return text;
+	}
+
+	/** `- <key>: none` → `[]`; otherwise backticked anchors. */
+	private optionalAnchors(key: string): string[] {
+		if (this.peek() !== `- ${key}: none`) return this.anchors(key);
+		this.i++;
+		return [];
 	}
 
 	mermaid(): Diagram {

@@ -1,5 +1,6 @@
 import type { WalkthroughList } from "../core/discovery";
 import type { Walkthrough } from "../core/walkthrough/model";
+import type { Changes } from "../core/walkthrough/sections";
 
 export type HostMessage =
 	| ({ type: "list"; branch: string | undefined } & WalkthroughList)
@@ -10,6 +11,8 @@ export type HostMessage =
 			frozen: boolean;
 			diff: boolean;
 			footer: Footer;
+			/** Section key → marker, against the last Emit or To Clipboard. */
+			changes: Changes;
 	  };
 
 /** `canEmit` enables the primary button: Emit (task) or To Clipboard (PR). */
@@ -36,4 +39,5 @@ export type WebviewMessage =
 	| { type: "page"; page: number }
 	| { type: "anchor"; anchor: string }
 	| { type: "node"; stop: number; anchor: string }
-	| { type: "mermaidError"; message: string };
+	| { type: "mermaidError"; message: string }
+	| { type: "copyCode"; text: string };

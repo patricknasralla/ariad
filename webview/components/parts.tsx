@@ -4,6 +4,7 @@ import type {
 	Decision as DecisionModel,
 	WeakSpot as WeakSpotModel,
 } from "../../src/core/walkthrough/model";
+import type { ChangeKind } from "../../src/core/walkthrough/sections";
 import { post } from "../vscode";
 
 // No sanitisation: walkthroughs are local files (spec: out of scope for the prototype).
@@ -63,14 +64,34 @@ export function Empty() {
 	return <p class="empty">None.</p>;
 }
 
-export function Decision({ decision }: { decision: DecisionModel }) {
+/** "Changed" or "New" since the last Emit or To Clipboard. */
+export function Marker({ change }: { change: ChangeKind | undefined }) {
+	if (!change) return null;
+	return <span class="marker">{change === "new" ? "New" : "Changed"}</span>;
+}
+
+export function Decision({
+	decision,
+	change,
+}: {
+	decision: DecisionModel;
+	change?: ChangeKind;
+}) {
 	return (
 		<section class="entry-block">
 			<h3>
 				{decision.id}: <Prose markdown={decision.title} />
+				<Marker change={change} />
 			</h3>
 			<Field label="Anchors">
 				<Anchors anchors={decision.anchors} />
+			</Field>
+			<Field label="Tests">
+				{decision.tests.length === 0 ? (
+					"none"
+				) : (
+					<Anchors anchors={decision.tests} />
+				)}
 			</Field>
 			<Field label="Why">
 				<Prose markdown={decision.why} />
@@ -87,11 +108,18 @@ export function Decision({ decision }: { decision: DecisionModel }) {
 	);
 }
 
-export function WeakSpot({ weakSpot }: { weakSpot: WeakSpotModel }) {
+export function WeakSpot({
+	weakSpot,
+	change,
+}: {
+	weakSpot: WeakSpotModel;
+	change?: ChangeKind;
+}) {
 	return (
 		<section class="entry-block">
 			<h3>
 				{weakSpot.id}: <Prose markdown={weakSpot.title} />
+				<Marker change={change} />
 			</h3>
 			<Field label="Anchors">
 				<Anchors anchors={weakSpot.anchors} />

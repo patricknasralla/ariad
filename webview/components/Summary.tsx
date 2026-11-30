@@ -1,8 +1,17 @@
+import { useEffect, useRef } from "preact/hooks";
 import type { Walkthrough } from "../../src/core/walkthrough/model";
+import type { Changes } from "../../src/core/walkthrough/sections";
+import { post } from "../vscode";
 import { Mermaid } from "./Mermaid";
-import { AnchorLink, Decision, Empty, Prose } from "./parts";
+import { AnchorLink, Decision, Empty, Marker, Prose } from "./parts";
 
-export function Summary({ model }: { model: Walkthrough }) {
+export function Summary({
+	model,
+	changes,
+}: {
+	model: Walkthrough;
+	changes: Changes;
+}) {
 	return (
 		<article>
 			<h1>
@@ -13,14 +22,27 @@ export function Summary({ model }: { model: Walkthrough }) {
 				Id <code>{model.id}</code> · Base <code>{model.base}</code> ·{" "}
 				{model.context}
 			</p>
+			<Marker change={changes.summary} />
 			<Prose markdown={model.summary} block />
 			<Mermaid diagram={model.diagram} />
 			<h2>Cross-cutting decisions</h2>
 			{model.decisions.length === 0 && <Empty />}
 			{model.decisions.map((d) => (
-				<Decision key={d.id} decision={d} />
+				<Decision key={d.id} decision={d} change={changes[d.id]} />
 			))}
-			<h2>Skip</h2>
+			<h2>
+				Manual tests
+				<Marker change={changes["manual-tests"]} />
+			</h2>
+			{model.manualTests === undefined ? (
+				<Empty />
+			) : (
+				<ManualTests markdown={model.manualTests} />
+			)}
+			<h2>
+				Skip
+				<Marker change={changes.skip} />
+			</h2>
 			{model.skip.length === 0 && <Empty />}
 			<ul class="skip">
 				{model.skip.map((s) => (
@@ -30,5 +52,28 @@ export function Summary({ model }: { model: Walkthrough }) {
 				))}
 			</ul>
 		</article>
+	);
+}
+
+/** Adds a Copy button to each rendered code block, copying through the host. */
+function ManualTests({ markdown }: { markdown: string }) {
+	const ref = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		for (const pre of ref.current?.querySelectorAll("pre") ?? []) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "copy";
+			button.textContent = "Copy";
+			const text = pre.querySelector("code")?.textContent ?? "";
+			button.addEventListener("click", () => post({ type: "copyCode", text }));
+			pre.append(button);
+		}
+	}, [markdown]);
+
+	return (
+		<div ref={ref} class="manual-tests">
+			<Prose markdown={markdown} block />
+		</div>
 	);
 }

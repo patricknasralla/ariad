@@ -19,7 +19,7 @@ describe("firstAnchor", () => {
 		expect(firstAnchor({ ...walkthrough, decisions: [] }, 0)).toBeUndefined();
 	});
 
-	it("uses stop N's first anchor on page N", () => {
+	it("uses stop N's Anchor on page N", () => {
 		expect(firstAnchor(walkthrough, 2)).toBe(
 			"skills/to-spec/SKILL.md#1. Explore",
 		);

@@ -3,6 +3,8 @@ import type { Context, Stop, Walkthrough } from "./model";
 
 export { WalkthroughParseError };
 
+/** The schema major this parser reads; any minor of it is accepted. */
+const SCHEMA_MAJOR = 2;
 const CONTEXTS: readonly Context[] = ["full", "compacted", "fresh", "overview"];
 
 /** Follows code-skills `skills/walkthrough/format.md`; throws on any departure from it. */
@@ -14,6 +16,7 @@ export function parseWalkthrough(text: string): Walkthrough {
 		"`# Walkthrough <id>: <title>`",
 	);
 	lines.blank();
+	const version = parseVersion(lines);
 	const id = lines.backticked(lines.field("Id"), "Id");
 	const base = lines.backticked(lines.field("Base"), "Base");
 	const contextLine = lines.index;
@@ -25,23 +28,18 @@ export function parseWalkthrough(text: string): Walkthrough {
 		);
 
 	lines.section("## Summary");
-	const summaryStart = lines.index;
-	const prose: string[] = [];
-	while (lines.peek() !== "```mermaid") {
-		if (lines.done())
-			throw new WalkthroughParseError(
-				summaryStart,
-				"Summary needs a ```mermaid diagram",
-			);
-		prose.push(lines.next());
-	}
-	const summary = prose.join("\n").trim();
-	if (!summary)
-		throw new WalkthroughParseError(summaryStart, "Summary prose is empty");
+	const summary = lines.narrative(
+		"Summary",
+		(l) => l === "```mermaid",
+		"```mermaid",
+	);
 	const diagram = lines.mermaid();
 
 	lines.section("### Cross-cutting decisions");
 	const decisions = lines.orNone(() => lines.decisions(0));
+
+	lines.section("### Manual tests");
+	const manualTests = lines.manualTests();
 
 	lines.section("## Skip");
 	const skip = lines.orNone(() => lines.skipEntries());
@@ -60,6 +58,7 @@ export function parseWalkthrough(text: string): Walkthrough {
 	return {
 		headingId: heading[1],
 		title: heading[2],
+		version,
 		id,
 		base,
 		context,
@@ -67,9 +66,30 @@ export function parseWalkthrough(text: string): Walkthrough {
 		summary,
 		diagram,
 		decisions,
+		manualTests,
 		skip,
 		stops,
 	};
+}
+
+/** Reads `- Version: <major>.<minor>` and refuses any major but `SCHEMA_MAJOR`; a missing bullet is 1.0. */
+function parseVersion(lines: WalkthroughLines): string {
+	const line = lines.index;
+	const [, major, minor] = lines.peek()?.startsWith("- Version:")
+		? lines.line(/^- Version: (\d+)\.(\d+)$/, "`- Version: <major>.<minor>`")
+		: ["", "1", "0"];
+	const version = `${major}.${minor}`;
+	if (Number(major) < SCHEMA_MAJOR)
+		lines.fail(
+			`schema ${version} is no longer supported; regenerate with /walkthrough`,
+			line,
+		);
+	if (Number(major) > SCHEMA_MAJOR)
+		lines.fail(
+			`schema ${version} is newer than this Ariad; update Ariad`,
+			line,
+		);
+	return version;
 }
 
 function isContext(value: string): value is Context {

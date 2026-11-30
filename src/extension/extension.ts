@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import type { WebviewMessage } from "../shared/messages";
 import { firstAnchor } from "../core/walkthrough/first-anchor";
 import { discover } from "./walkthrough-files";
+import { Baselines } from "./baselines";
 import { Comments, registerCommentCommands } from "./comments";
 import { registerDiffMode } from "./diff-mode";
 import { Drafts } from "./drafts";
@@ -30,8 +31,9 @@ export async function activate(
 	};
 	const openBase = () => openWalkthrough()?.base;
 	const comments = new Comments(root, git, drafts, openWalkthrough);
-	const reviewFiles = new ReviewFiles(root, git, drafts, comments);
-	const prReview = new PrReview(root, git, drafts, comments);
+	const baselines = new Baselines(context.workspaceState);
+	const reviewFiles = new ReviewFiles(root, git, drafts, comments, baselines);
+	const prReview = new PrReview(root, git, drafts, comments, baselines);
 	// The open walkthrough that emit, restore, copy and clear act on.
 	const reviewTarget = (): ReviewTarget | undefined => {
 		const state = session.state;
@@ -42,17 +44,19 @@ export async function activate(
 			branch: state.branch,
 		};
 	};
-	// A failure (e.g. a commented file is gone) keeps the drafts.
+	// A failure (e.g. a commented file is gone) keeps the drafts. Refreshes after, so a new baseline clears the markers.
 	const runReview = (
 		mode: "task" | "pr",
 		run: (target: ReviewTarget) => Promise<void>,
 	) => {
 		const target = reviewTarget();
 		if (target?.walkthrough.mode !== mode) return;
-		run(target).catch((e: unknown) => {
-			const message = e instanceof Error ? e.message : String(e);
-			void vscode.window.showErrorMessage(`Ariad: ${message}`);
-		});
+		run(target)
+			.catch((e: unknown) => {
+				const message = e instanceof Error ? e.message : String(e);
+				void vscode.window.showErrorMessage(`Ariad: ${message}`);
+			})
+			.finally(() => void refresh());
 	};
 	const diffMode = registerDiffMode(git, openBase, () => void refresh());
 	const openIn = (anchor: string) => {
@@ -93,6 +97,7 @@ export async function activate(
 					canRestore,
 					canClear: !!target && drafts.value.copiedSinceEdit,
 				},
+				changes: baselines.changes(state.path, state.cached),
 			});
 			return;
 		}
@@ -226,6 +231,9 @@ export async function activate(
 				break;
 			case "clear":
 				runReview("pr", () => prReview.clear());
+				break;
+			case "copyCode":
+				void vscode.env.clipboard.writeText(message.text);
 				break;
 		}
 	};

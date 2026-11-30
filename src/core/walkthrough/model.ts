@@ -5,6 +5,8 @@ export interface Walkthrough {
 	/** `<id>` from the `# Walkthrough <id>: <title>` heading. */
 	headingId: string;
 	title: string | undefined;
+	/** `<major>.<minor>` from the header, e.g. `2.0`. */
+	version: string;
 	id: string;
 	base: string;
 	context: Context;
@@ -12,6 +14,8 @@ export interface Walkthrough {
 	summary: string;
 	diagram: Diagram;
 	decisions: Decision[];
+	/** Raw markdown up to `## Skip`; `undefined` for `None.`. */
+	manualTests: string | undefined;
 	skip: SkipEntry[];
 	stops: Stop[];
 }
@@ -31,6 +35,8 @@ export interface Decision {
 	id: string;
 	title: string;
 	anchors: string[];
+	/** Empty for `none`. */
+	tests: string[];
 	why: string;
 	alternatives: string;
 	departure: string | undefined;
@@ -52,9 +58,8 @@ export interface SkipEntry {
 export interface Stop {
 	number: number;
 	title: string;
-	lookFor: string;
-	anchors: string[];
-	tests: string[];
+	anchor: string;
+	narrative: string;
 	diagram: Diagram | undefined;
 	decisions: Decision[];
 	weakSpots: WeakSpot[];
