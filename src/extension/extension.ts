@@ -8,6 +8,7 @@ import { registerDiffMode } from "./diff-mode";
 import { Drafts } from "./drafts";
 import { createGit } from "./git";
 import { openAnchor } from "./navigate";
+import { ReviewFiles, type ReviewTarget } from "./review-files";
 import { Session } from "./session";
 import { WalkthroughView } from "./view";
 
@@ -19,7 +20,8 @@ export async function activate(
 	const git = await createGit();
 	const session = new Session(context.workspaceState, root);
 	await session.restore(git.branch());
-	const drafts = new Drafts(context.workspaceState);
+	// Draft changes refresh the footer's Emit state.
+	const drafts = new Drafts(context.workspaceState, () => void refresh());
 	// The open walkthrough; undefined unless open (not frozen).
 	const openWalkthrough = () => {
 		const state = session.state;
@@ -27,6 +29,27 @@ export async function activate(
 	};
 	const openBase = () => openWalkthrough()?.base;
 	const comments = new Comments(root, git, drafts, openWalkthrough);
+	const reviewFiles = new ReviewFiles(root, git, drafts, comments);
+	// The open task walkthrough that emit and restore act on.
+	const reviewTarget = (): ReviewTarget | undefined => {
+		const state = session.state;
+		if (state.kind !== "open" || state.cached.mode !== "task") return;
+		if (state.branch === undefined) return;
+		return {
+			walkthrough: state.cached,
+			path: state.path,
+			branch: state.branch,
+		};
+	};
+	// Emit or restore failing (e.g. a commented file is gone) keeps the drafts.
+	const runReview = (run: (target: ReviewTarget) => Promise<void>) => {
+		const target = reviewTarget();
+		if (!target) return;
+		run(target).catch((e: unknown) => {
+			const message = e instanceof Error ? e.message : String(e);
+			void vscode.window.showErrorMessage(`Ariad: ${message}`);
+		});
+	};
 	const diffMode = registerDiffMode(git, openBase, () => void refresh());
 	const openIn = (anchor: string) => {
 		const base = openBase();
@@ -48,13 +71,20 @@ export async function activate(
 			state.kind === "open",
 		);
 		if (state.kind !== "none") {
+			const target = reviewTarget();
+			const canRestore = !!target && (await reviewFiles.canRestore(target));
+			if (count !== refreshCount) return;
 			view.post({
 				type: "walkthrough",
 				model: state.cached,
 				page: state.page,
 				frozen: state.kind === "frozen",
 				diff: diffMode.on,
-				footer: { general: drafts.value.general },
+				footer: {
+					general: drafts.value.general,
+					canEmit: !!target && !drafts.isEmpty,
+					canRestore,
+				},
 			});
 			return;
 		}
@@ -177,10 +207,17 @@ export async function activate(
 			case "diff":
 				void diffMode.set(message.on);
 				break;
+			case "emit":
+				runReview((target) => reviewFiles.emit(target));
+				break;
+			case "restore":
+				runReview((target) => reviewFiles.restore(target));
+				break;
 		}
 	};
 
 	const view = new WalkthroughView(context.extensionUri, onWebviewMessage);
+	// Also tracks the review files, whose existence enables Restore.
 	// Fast `mkdir -p` / `rm -r` are reported as one event on the top new or deleted
 	// folder, so the glob covers `docs` and `.agent-temp` themselves. Such a delete
 	// can take the open walkthrough with it, so it syncs the session too.

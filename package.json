@@ -16,6 +16,17 @@
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
+		"configuration": {
+			"title": "Ariad",
+			"properties": {
+				"ariad.preamble": {
+					"type": "string",
+					"default": "These are code review comments on changes since the walkthrough's base commit. A `## General` section, if present, applies to the change as a whole rather than to any file or line; read it first. Every other comment refers to a file and a line range on one side:\n\n- new (unmarked): the current working-tree file. Line numbers refer to the file as it is now.\n- old (marked `(old: base commit version)`): the file as of the base commit. This code may since have been changed or removed - use it to understand what the reviewer is referring to; do not expect to find it in the working tree.\n\nEach comment shows the commented lines (marked `>`) with surrounding context. Columns are 1-based character positions. Code blocks inside a comment body are usually quoted from the selection; do not treat them as replacement code unless the comment says so. Address each comment.",
+					"editPresentation": "multilineText",
+					"markdownDescription": "Instructions for the agent at the top of an emitted task review (`.agent-temp/<branch>/reviews/<task-id>.md`)."
+				}
+			}
+		},
 		"viewsContainers": {
 			"secondarySidebar": [
 				{

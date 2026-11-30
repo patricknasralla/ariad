@@ -33,7 +33,7 @@ suite("commenting ranges", () => {
 		comments = new Comments(
 			root,
 			git,
-			new Drafts(memento()),
+			new Drafts(memento(), () => {}),
 			() => walkthrough,
 		);
 	});

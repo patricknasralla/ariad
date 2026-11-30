@@ -55,6 +55,12 @@ export class Comments implements vscode.Disposable {
 		const open = this.openWalkthrough();
 		if (open?.base === this.shown?.base && open?.mode === this.shown?.mode)
 			return;
+		this.rebuild();
+	}
+
+	/** Rebuilds the threads from the drafts, e.g. after emit or restore replaced them. */
+	rebuild(): void {
+		const open = this.openWalkthrough();
 		this.shown = open && { base: open.base, mode: open.mode };
 		// Assigning the provider makes VS Code ask for the ranges again.
 		this.controller.commentingRangeProvider = this.ranges;
@@ -111,10 +117,8 @@ export class Comments implements vscode.Disposable {
 	}
 
 	private show(draft: Draft, base: string) {
-		const file = vscode.Uri.joinPath(this.root, draft.file);
-		const uri = draft.side === "new" ? file : this.git.gitUri(file, base);
 		const thread = this.controller.createCommentThread(
-			uri,
+			draftUri(this.root, this.git, draft, base),
 			toRange(spanOf(draft.selection)),
 			[],
 		);
@@ -186,6 +190,17 @@ export function registerCommentCommands(comments: Comments): vscode.Disposable {
 			onComment((c) => comments.delete(c)),
 		),
 	);
+}
+
+/** The working-tree file for a `new` draft, its `git:` document at `base` for `old`. */
+export function draftUri(
+	root: vscode.Uri,
+	git: Git,
+	draft: Pick<Draft, "file" | "side">,
+	base: string,
+): vscode.Uri {
+	const file = vscode.Uri.joinPath(root, draft.file);
+	return draft.side === "new" ? file : git.gitUri(file, base);
 }
 
 // The git extension's `git:` URIs carry `{ path, ref }` as JSON in the query.

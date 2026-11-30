@@ -9,7 +9,7 @@ export type HostMessage =
 			page: number;
 			frozen: boolean;
 			diff: boolean;
-			footer: { general: string };
+			footer: { general: string; canEmit: boolean; canRestore: boolean };
 	  };
 
 export type WebviewMessage =
@@ -20,6 +20,8 @@ export type WebviewMessage =
 	| { type: "close" }
 	| { type: "diff"; on: boolean }
 	| { type: "general"; text: string }
+	| { type: "emit" }
+	| { type: "restore" }
 	| { type: "page"; page: number }
 	| { type: "anchor"; anchor: string }
 	| { type: "node"; stop: number; anchor: string }

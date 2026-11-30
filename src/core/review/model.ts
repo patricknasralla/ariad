@@ -12,16 +12,59 @@ export type Selection =
 	| { kind: "lines"; start: number; end: number }
 	| { kind: "chars"; start: Pos; end: Pos };
 
-/** A line comment not yet emitted. `file` is repo-relative; `old` is the `Base` side. */
-export interface Draft {
-	id: number;
+/** `file` is repo-relative; `old` is the `Base` side. */
+export interface Anchor {
 	file: string;
 	side: Side;
 	selection: Selection;
+}
+
+/** A line comment not yet emitted. */
+export interface Draft extends Anchor {
+	id: number;
 	body: string;
 }
 
 export interface DraftSet {
 	general: string;
 	comments: Draft[];
+}
+
+/** Contiguous lines from 1-based `start`: the selected lines plus context. */
+export interface Excerpt {
+	start: number;
+	lines: string[];
+}
+
+/** `anchor: null` is the general comment, with a null language and an empty excerpt. */
+export interface ReviewComment {
+	id: number;
+	anchor: Anchor | null;
+	language: string | null;
+	excerpt: Excerpt;
+	body: string;
+}
+
+/** The emitted review JSON, schema version 1. */
+export interface ReviewSet {
+	version: 1;
+	walkthrough: { id: string; path: string };
+	base: { commit: string };
+	next_id: number;
+	comments: ReviewComment[];
+}
+
+/** Checks only the version and the comments array; the rest of the shape is trusted. */
+export function parseReviewSet(text: string): ReviewSet {
+	const value: unknown = JSON.parse(text);
+	if (
+		typeof value !== "object" ||
+		value === null ||
+		!("version" in value) ||
+		value.version !== 1 ||
+		!("comments" in value) ||
+		!Array.isArray(value.comments)
+	)
+		throw new Error("not a version 1 review file");
+	return value as ReviewSet;
 }

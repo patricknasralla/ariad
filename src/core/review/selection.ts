@@ -59,3 +59,18 @@ export function spanOf(selection: Selection): Span {
 			};
 	}
 }
+
+/** 1-based inclusive line numbers the selection touches. */
+export function lineRange(selection: Selection): {
+	start: number;
+	end: number;
+} {
+	switch (selection.kind) {
+		case "line":
+			return { start: selection.line, end: selection.line };
+		case "lines":
+			return selection;
+		case "chars":
+			return { start: selection.start.line, end: selection.end.line };
+	}
+}

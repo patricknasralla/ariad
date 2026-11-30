@@ -6,7 +6,10 @@ const EMPTY: DraftSet = { general: "", comments: [] };
 
 /** Draft comments in `workspaceState`, saved on every change. */
 export class Drafts {
-	constructor(private readonly memento: vscode.Memento) {}
+	constructor(
+		private readonly memento: vscode.Memento,
+		private readonly onChange: () => void,
+	) {}
 
 	get value(): DraftSet {
 		return this.memento.get<DraftSet>(KEY, EMPTY);
@@ -44,10 +47,15 @@ export class Drafts {
 	}
 
 	async clear(): Promise<void> {
-		await this.memento.update(KEY, EMPTY);
+		await this.replace(EMPTY);
+	}
+
+	async replace(value: DraftSet): Promise<void> {
+		await this.memento.update(KEY, value);
+		this.onChange();
 	}
 
 	private save(change: Partial<DraftSet>) {
-		return this.memento.update(KEY, { ...this.value, ...change });
+		return this.replace({ ...this.value, ...change });
 	}
 }

@@ -64,7 +64,7 @@ export function WalkthroughPage({ model, page, frozen, diff, footer }: Props) {
 					{stop ? <Stop stop={stop} /> : <Summary model={model} />}
 				</fieldset>
 			</div>
-			<Footer general={footer.general} frozen={frozen} />
+			<Footer {...footer} frozen={frozen} />
 		</div>
 	);
 }
