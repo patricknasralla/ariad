@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { merge } from "../core/review/merge";
 import { parseReviewSet } from "../core/review/model";
 import { renderTask } from "../core/review/render-task";
+import type { Baselines } from "./baselines";
 import { collectReview, type ReviewSource } from "./collect-review";
 import type { Comments } from "./comments";
 import type { Drafts } from "./drafts";
@@ -20,13 +21,14 @@ export class ReviewFiles {
 		private readonly git: Git,
 		private readonly drafts: Drafts,
 		private readonly comments: Comments,
+		private readonly baselines: Baselines,
 	) {}
 
 	async canRestore(target: ReviewTarget): Promise<boolean> {
 		return exists(this.files(target).json);
 	}
 
-	/** Asks before overwriting an earlier emit, then clears the drafts and threads. */
+	/** Asks before overwriting an earlier emit, then snapshots the walkthrough and clears the drafts and threads. */
 	async emit(target: ReviewTarget): Promise<void> {
 		if (this.drafts.isEmpty) return;
 		const { json, md } = this.files(target);
@@ -50,6 +52,7 @@ export class ReviewFiles {
 		await vscode.workspace.fs.createDirectory(this.dir(target));
 		await write(json, `${JSON.stringify(set, null, 2)}\n`);
 		await write(md, renderTask(set, preamble));
+		await this.baselines.set(target.path, target.walkthrough);
 		await this.drafts.clear();
 		this.comments.rebuild();
 	}

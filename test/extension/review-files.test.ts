@@ -1,7 +1,11 @@
 import * as assert from "node:assert";
+import * as fs from "node:fs/promises";
+import * as os from "node:os";
+import * as path from "node:path";
 import * as vscode from "vscode";
 import { parseReviewSet } from "../../src/core/review/model";
-import type { Walkthrough } from "../../src/core/walkthrough/model";
+import { parseWalkthrough } from "../../src/core/walkthrough/parse";
+import { Baselines } from "../../src/extension/baselines";
 import { Comments } from "../../src/extension/comments";
 import { Drafts } from "../../src/extension/drafts";
 import { createGit, type Git } from "../../src/extension/git";
@@ -9,6 +13,7 @@ import {
 	ReviewFiles,
 	type ReviewTarget,
 } from "../../src/extension/review-files";
+import { Session } from "../../src/extension/session";
 import { memento } from "./memento";
 
 // The first commit of this repo, which the test workspace is; `package.json` exists there.
@@ -23,13 +28,22 @@ suite("review files", () => {
 	const branchDir = vscode.Uri.joinPath(root, ".agent-temp", BRANCH);
 	const reviews = vscode.Uri.joinPath(branchDir, "reviews");
 	const drafts = new Drafts(memento(), () => {});
-	const target = {
-		walkthrough: { id: "W1", base: BASE, mode: "task" } as Walkthrough,
-		path: `.agent-temp/${BRANCH}/walkthroughs/01-x.md`,
-		branch: BRANCH,
-	} satisfies ReviewTarget;
+	const fixturePath = path.join(
+		root.fsPath,
+		"src/core/walkthrough/fixtures/2-feat-team-artifacts.md",
+	);
+	let fixture: string;
+	let target: ReviewTarget;
 
 	suiteSetup(async () => {
+		fixture = (await fs.readFile(fixturePath, "utf8"))
+			.replace("`48a8ec9`", `\`${BASE}\``)
+			.replace("Context: overview", "Context: fresh");
+		target = {
+			walkthrough: parseWalkthrough(fixture),
+			path: `.agent-temp/${BRANCH}/walkthroughs/01-x.md`,
+			branch: BRANCH,
+		};
 		git = await createGit();
 		comments = new Comments(root, git, drafts, () => undefined);
 	});
@@ -40,7 +54,13 @@ suite("review files", () => {
 	});
 
 	test("emit takes excerpts from both sides; restore merges and deletes", async () => {
-		const files = new ReviewFiles(root, git, drafts, comments);
+		const files = new ReviewFiles(
+			root,
+			git,
+			drafts,
+			comments,
+			new Baselines(memento()),
+		);
 		const selection = { kind: "line", line: 1 } as const;
 		await drafts.add({
 			file: "package.json",
@@ -88,5 +108,44 @@ suite("review files", () => {
 		await assert.rejects(async () => {
 			await vscode.workspace.fs.stat(vscode.Uri.joinPath(reviews, "01-x.md"));
 		});
+	});
+
+	test("emit stores a baseline that later file changes are flagged against; restore keeps it", async () => {
+		const store = memento();
+		const baselines = new Baselines(store);
+		const files = new ReviewFiles(root, git, drafts, comments, baselines);
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "ariad-"));
+		const file = path.join(dir, "02-y.md");
+		await fs.writeFile(file, fixture);
+		const session = new Session(store, root);
+		await session.open(vscode.Uri.file(file), BRANCH);
+		const open = () => {
+			const state = session.state;
+			assert.ok(state.kind === "open");
+			return state;
+		};
+		const { path: stored, cached } = open();
+		assert.deepStrictEqual(baselines.changes(stored, cached), {});
+
+		await drafts.setGeneral("General.");
+		await files.emit({ walkthrough: cached, path: stored, branch: BRANCH });
+		const baseline = baselines.get(stored);
+		assert.ok(baseline);
+		assert.deepStrictEqual(baselines.changes(stored, cached), {});
+
+		await fs.writeFile(file, fixture.replace("Previously 2.", "Previously 1."));
+		await session.reload();
+		assert.deepStrictEqual(baselines.changes(stored, open().cached), {
+			"D1.3": "changed",
+		});
+
+		await files.restore({
+			walkthrough: open().cached,
+			path: stored,
+			branch: BRANCH,
+		});
+		assert.deepStrictEqual(baselines.get(stored), baseline);
+		await drafts.clear();
+		await fs.rm(dir, { recursive: true });
 	});
 });

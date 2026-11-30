@@ -146,6 +146,11 @@ code {
 	overflow-wrap: anywhere;
 }
 
+.manual-tests pre code {
+	padding: 0;
+	background: none;
+}
+
 a {
 	color: var(--vscode-textLink-foreground);
 }
@@ -247,4 +252,43 @@ fieldset:disabled .diagram g.node.clickable {
 button.secondary {
 	color: var(--vscode-button-secondaryForeground);
 	background: var(--vscode-button-secondaryBackground);
+}
+
+.marker {
+	margin-left: 6px;
+	padding: 0 5px;
+	border-radius: 3px;
+	font-size: 11px;
+	font-weight: 600;
+	vertical-align: middle;
+	color: var(--vscode-badge-foreground);
+	background: var(--vscode-badge-background);
+}
+
+/* The summary's marker stands alone above its prose. */
+article > .marker {
+	display: inline-block;
+	margin-left: 0;
+}
+
+.manual-tests pre {
+	position: relative;
+	padding: 6px 8px;
+	overflow-x: auto;
+	background: var(--vscode-textCodeBlock-background);
+}
+
+.manual-tests button.copy {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	padding: 0 6px;
+	border: none;
+	border-radius: 2px;
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
+}
+
+.manual-tests ol {
+	padding-left: 20px;
 }

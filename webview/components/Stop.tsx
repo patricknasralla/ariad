@@ -1,32 +1,40 @@
 import type { Stop as StopModel } from "../../src/core/walkthrough/model";
-import { Anchors, Decision, Empty, Field, Prose, WeakSpot } from "./parts";
+import { type Changes, stopKey } from "../../src/core/walkthrough/sections";
 import { Mermaid } from "./Mermaid";
+import {
+	AnchorLink,
+	Decision,
+	Empty,
+	Field,
+	Marker,
+	Prose,
+	WeakSpot,
+} from "./parts";
 
-export function Stop({ stop }: { stop: StopModel }) {
+export function Stop({ stop, changes }: { stop: StopModel; changes: Changes }) {
 	return (
 		<article>
-			<h1>
-				Stop {stop.number}: <Prose markdown={stop.title} />
-			</h1>
-			<Field label="Look for">
-				<Prose markdown={stop.lookFor} />
-			</Field>
-			<Field label="Anchors">
-				<Anchors anchors={stop.anchors} />
-			</Field>
-			<Field label="Tests">
-				{stop.tests.length === 0 ? "none" : <Anchors anchors={stop.tests} />}
-			</Field>
-			{stop.diagram && <Mermaid diagram={stop.diagram} />}
+			{/* One block: the `stop-<N>` section and its marker. */}
+			<section>
+				<h1>
+					Stop {stop.number}: <Prose markdown={stop.title} />
+					<Marker change={changes[stopKey(stop.number)]} />
+				</h1>
+				<Field label="Anchor">
+					<AnchorLink anchor={stop.anchor} />
+				</Field>
+				<Prose markdown={stop.narrative} block />
+				{stop.diagram && <Mermaid diagram={stop.diagram} />}
+			</section>
 			<h2>Decisions</h2>
 			{stop.decisions.length === 0 && <Empty />}
 			{stop.decisions.map((d) => (
-				<Decision key={d.id} decision={d} />
+				<Decision key={d.id} decision={d} change={changes[d.id]} />
 			))}
 			<h2>Weak spots</h2>
 			{stop.weakSpots.length === 0 && <Empty />}
 			{stop.weakSpots.map((w) => (
-				<WeakSpot key={w.id} weakSpot={w} />
+				<WeakSpot key={w.id} weakSpot={w} change={changes[w.id]} />
 			))}
 		</article>
 	);
