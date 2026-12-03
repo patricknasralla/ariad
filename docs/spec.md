@@ -124,9 +124,10 @@ Small departures from the spec are logged; a departure that would change the arc
 
 `plugin/skills/walkthrough/format.md` holds the format shared by task and PR walkthroughs:
 
-- A strict, versioned schema (currently 2.0): a header (`Version`, `Id`, `Base`, `Context`), a summary with an overview Mermaid diagram, cross-cutting decisions and Manual tests, a skip list, then stops, each with a narrative, decisions (`D<stop>.<n>`) and weak spots (`W<stop>.<n>`). Anchors are symbol-based (`path#Symbol`).
+- A strict, versioned schema (currently 2.1): a header (`Version`, `Id`, `Base`, `Context`), a summary with an overview Mermaid diagram, cross-cutting decisions and Manual tests, a skip list, then stops, each with a narrative, decisions (`D<stop>.<n>`) and weak spots (`W<stop>.<n>`). Anchors are symbol-based (`path#Symbol`).
 - **Manual tests** say how to spin the work up and what to check by hand. They hold only checks automated tests can't cover, and take spin-up commands only from `AGENTS.md`, `CLAUDE.md`, the README or the conversation, else `None.`
 - A stop is one idea, ordered vocabulary, entry point, core flow, edges. Reasons are never inferred from code (`no recorded reason` instead).
+- Before every verifier pass, the agent runs the extension's own parser on the walkthrough (`node plugin/skills/walkthrough/check.mjs <path>`, which prints `ok` or `<path>:<line>: <message>`) and fixes each error until it passes. Without `node` it skips the check and says so.
 - A fresh-context verifier checks claims against the code and coverage of changed symbols, plus one check specific to each skill. A walkthrough error means full regeneration. A source/code mismatch pauses for the developer, since fixing the walkthrough could launder a bug. After 3 failed passes since the last code fix, open findings become weak spots.
 
 **`/walkthrough`** is run by `/implement`, or by hand to rebuild from scratch before `/finish-up`. It builds a task walkthrough of the uncommitted change from the decision log (then the conversation, then the diff) to `.agent-temp/<branch>/walkthroughs/<task-id>.md`, and refuses without a log. Its header records whether the `/implement` context is `full`, `compacted` or `fresh`. Its extra verifier check is log/walkthrough inconsistency, and weak spots come only from the log.
@@ -171,6 +172,7 @@ Puts the agent into a peer discussion for the rest of the session: opinions, alt
 ## Constraints and conventions
 
 - **Walkthrough schema**: owned by `plugin/skills/walkthrough/format.md`, 2.x only. The parser (`src/core/walkthrough/parse.ts`) must match it exactly, so change both together: a Vitest version-sync test fails when `format.md`'s schema major differs from the parser's exported `SCHEMA_MAJOR`.
+- **Bundled parser**: `plugin/skills/walkthrough/check.mjs` is the parser built for the skills by `npm run build:check`, and is committed because plugin installs don't build. A Vitest test fails while it differs from a fresh build.
 - **Versions** are independent, never kept in lockstep: the skills release (`plugin/.claude-plugin/plugin.json`), the extension release (`package.json`), the walkthrough schema (`format.md`) and the review file (its JSON `version`).
 - **Review file (JSON schema version 1)**: the extension's own contract with `/respond`.
 
@@ -214,6 +216,7 @@ Puts the agent into a peer discussion for the rest of the session: opinions, alt
 - **Schema 1.x dropped, not supported alongside 2.x**: old walkthroughs are refused with a message to regenerate, so the parser stays strict and single-shaped. See [the schema 2 walkthrough](walkthroughs/2-feat-walkthrough-schema-2.md).
 - **Change markers compare section snapshots, not diffs**: each section is serialised from the parsed model and compared by key, so markers survive reformatting and need no stored file text; a full regeneration flags most sections, which is accepted. See [the schema 2 walkthrough](walkthroughs/2-feat-walkthrough-schema-2.md).
 - **One repo for both halves**: the skills moved in from a separate repo, so a contract change is one PR, and the version-sync test ties the schema to the parser. See [the merge-skills walkthrough](walkthroughs/3-feat-merge-skills.md).
+- **Skills parse-check walkthroughs with the extension's parser**, not by self-review against `format.md`, so format errors are fixed before the verifier sees them. See [the parse-check walkthrough](walkthroughs/4-feat-walkthrough-parse-check.md).
 - **`AGENTS.md` holds the rules, `CLAUDE.md` imports it**, so Claude Code and harnesses that read `AGENTS.md` natively share one set of rules. See [the merge-skills walkthrough](walkthroughs/3-feat-merge-skills.md).
 - **No TDD; tests per the project rules.** Testing is a project style decision, not a workflow step.
 - **Machine review before manual review.** `/implement` runs review, auto-respond and the walkthrough itself, so the developer's first look is at code the agents have already reviewed and fixed, guided by a walkthrough of the result.
