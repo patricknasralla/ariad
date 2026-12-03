@@ -39,12 +39,12 @@ Put each anchor in backticks, and comma-separate multiple anchors. Mermaid node 
 
 ## Schema
 
-Schema version: **2.0**. A separate app will parse walkthroughs, so follow this schema exactly. Placeholders are in `<>`. Parts marked `[optional]` may be left out; drop the marker itself.
+Schema version: **2.1**. A separate app will parse walkthroughs, so follow this schema exactly. Placeholders are in `<>`. Parts marked `[optional]` may be left out; drop the marker itself.
 
 ````md
 # Walkthrough <id>: <title>
 
-- Version: 2.0
+- Version: 2.1
 - Id: `<task ref | PR id>`
 - Base: `<short sha>`
 - Context: <full | compacted | fresh | overview>
@@ -113,7 +113,7 @@ flowchart TD
 
 Schema rules:
 
-- **Version**: `Version` is the schema version this file follows, as `<major>.<minor>`, currently `2.0`. Every change to this file bumps it:
+- **Version**: `Version` is the schema version this file follows, as `<major>.<minor>`, currently `2.1`. Every change to this file bumps it:
   - **Major** (`2.0` → `3.0`) for a breaking change to the schema's structure: a field, heading or section added, removed, renamed or reshaped. A parser reads only the major versions it knows.
   - **Minor** (`2.0` → `2.1`) for a change that leaves the structure alone, such as voice, tone, wording or content guidance. A parser must read any minor version of a major it knows.
   - A walkthrough without a `Version` bullet is `1.0`, the earlier schema (a stop's `Look for`, `Anchors` and `Tests`, with no narrative and no decision `Tests`).
@@ -127,6 +127,8 @@ Schema rules:
 - **Empty sections**: an empty Cross-cutting decisions, Manual tests, Skip, Decisions or Weak spots section keeps its heading, with `None.` beneath it.
 
 ## Verify
+
+**Check the format** before every pass by running Ariad's parser on the walkthrough: `node <dir>/check.mjs <walkthrough path>`, where `<dir>` is the directory holding this `format.md`. It prints `ok`, or the first error as `<path>:<line>: <message>`. Fix the error and rerun until it prints `ok`. These runs don't count as passes. If `node` isn't available, skip the check and tell the developer.
 
 A **pass** is one verifier run. The **pass count** is the number of verifier runs since the last code fix; it starts at 0.
 
