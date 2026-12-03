@@ -1,9 +1,14 @@
 {
 	"name": "ariad",
 	"displayName": "Ariad",
-	"description": "Guided code reviews from code-skills walkthrough files.",
-	"version": "0.0.1",
+	"description": "Guided review of agent-written code, from Ariad walkthroughs.",
+	"version": "0.1.0",
 	"publisher": "patrick-nasralla",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/patricknasralla/ariad"
+	},
 	"private": true,
 	"engines": {
 		"vscode": "^1.106.0"
@@ -41,7 +46,8 @@
 				{
 					"type": "webview",
 					"id": "ariad.walkthrough",
-					"name": "Walkthrough"
+					"name": "Walkthrough",
+					"icon": "media/ariad.svg"
 				}
 			]
 		},
