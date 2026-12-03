@@ -26,7 +26,7 @@ Break the work into **tracer bullet** tasks.
 
 <vertical-slice-rules>
 
-- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, and tests where `CLAUDE.md` calls for them): vertical, NOT a horizontal slice of one layer
+- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, and tests where `AGENTS.md` and `CLAUDE.md` (both if present) call for them): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice fits in a single fresh context window, including its `/review`, `/respond` and `/finish-up` that run in that same window
 - Any prefactoring is done first

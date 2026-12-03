@@ -1,16 +1,16 @@
 ---
 name: set-up
-description: Set up a new repo for the Ariad workflow. Ask a few quick questions, generate a tailored CLAUDE.md, then commit it as the initial commit.
+description: Set up a new repo for the Ariad workflow. Ask a few quick questions, generate a tailored AGENTS.md and a CLAUDE.md that imports it, then commit them as the initial commit.
 disable-model-invocation: true
 ---
 
-Set up a new repo for the Ariad workflow: generate its `CLAUDE.md` and make the initial commit.
+Set up a new repo for the Ariad workflow: generate its `AGENTS.md` and `CLAUDE.md`, and make the initial commit.
 
 Be quick. Unlike `/grill`, suggest an answer to every question. Finding facts is still your job, so never ask for anything you can look up.
 
 ## 1. Check the repo is new
 
-This skill is for new repos. If the repo already has commits, a `CLAUDE.md` or a `.claude/settings.json`, **stop** and discuss it with the developer. Don't merge into, modify or overwrite anything until you've agreed what to do.
+This skill is for new repos. If the repo already has commits, an `AGENTS.md`, a `CLAUDE.md` or a `.claude/settings.json`, **stop** and discuss it with the developer. Don't merge into, modify or overwrite anything until you've agreed what to do.
 
 ## 2. Detect the facts
 
@@ -19,7 +19,7 @@ Look at the repo, without changing anything, for:
 - **Language**: from manifests such as `Cargo.toml`, `package.json` with `tsconfig.json`, or `pyproject.toml`.
 - **Project type**: library or application, for example from `src/lib.rs` or package metadata.
 - **Tools**: from lockfiles, manifests and CI config.
-- **Default branch**: if this is already a git repo and its branch isn't `main`, use its name in place of `main` throughout `CLAUDE.md`.
+- **Default branch**: if this is already a git repo and its branch isn't `main`, use its name in place of `main` throughout `AGENTS.md`.
 - **Project description**: one line, from the README or manifest.
 - **Commit skill**: whether you can invoke `/caveman-commit` in this session.
 
@@ -44,7 +44,9 @@ Use `AskUserQuestion`, in at most two rounds. Put the default first and mark it 
 
 ## 4. Draft the files
 
-Fill in `template.md` from this skill's directory, using the answers and the matching file in `languages/`. For any other language, draft the language rules and commands yourself from that language's idioms, in the same format.
+Fill in `template.md` from this skill's directory to make `AGENTS.md`, using the answers and the matching file in `languages/`. For any other language, draft the language rules and commands yourself from that language's idioms, in the same format.
+
+Also draft `CLAUDE.md` containing only the line `@AGENTS.md`, so Claude Code reads the same rules as harnesses that read `AGENTS.md` natively.
 
 - **Project description**: if you didn't detect one, ask for it in one line.
 - **Commands**: list only the ones that apply. If the testing answer is "none yet", leave out the test commands.
@@ -59,7 +61,7 @@ Fill in `template.md` from this skill's directory, using the answers and the mat
   }
   ```
 
-Don't scaffold the project or install any tools. This skill only creates these two files.
+Don't scaffold the project or install any tools. This skill only creates these files.
 
 ## 5. Preview
 

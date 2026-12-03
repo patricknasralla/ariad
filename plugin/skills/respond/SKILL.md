@@ -58,7 +58,7 @@ If this task has a decision log at `.agent-temp/<branch>/logs/<task-id>.md`, wri
 
 ## Finish the round
 
-Run the checks `CLAUDE.md` specifies for the changes you made. **Do not commit**: that happens in `/finish-up`.
+Run the checks `AGENTS.md` and `CLAUDE.md` (both if present) specify for the changes you made. **Do not commit**: that happens in `/finish-up`.
 
 ### Auto mode
 

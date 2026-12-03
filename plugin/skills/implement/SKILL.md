@@ -20,15 +20,15 @@ They combine in any order, e.g. `/implement 03 no_review no_walkthrough`.
 
 If the developer passes a task reference (`/implement 03`), read the matching file in `.agent-temp/<branch>/tasks/` and state its title. If the reference is ambiguous, ask. If any of its blockers aren't `done`, tell the developer before starting.
 
-Read the branch spec at `.agent-temp/<branch>/spec.md`, `docs/spec.md` if it exists, and `CLAUDE.md`. They are your source of truth, including for style and testing. Where the branch spec and `docs/spec.md` disagree, the branch spec wins; `docs/spec.md` gives project-wide constraints. Don't edit either spec, and don't reopen the plan: what was settled upstream is the input.
+Read the branch spec at `.agent-temp/<branch>/spec.md`, `docs/spec.md` if it exists, and `AGENTS.md` and `CLAUDE.md` (both if present). They are your source of truth, including for style and testing. Where the branch spec and `docs/spec.md` disagree, the branch spec wins; `docs/spec.md` gives project-wide constraints. Don't edit either spec, and don't reopen the plan: what was settled upstream is the input.
 
 Start the decision log. `<task-id>` is `<NN>-<slug>` from the task file. With no task ref, ask the developer for a name first and use it as `<task-id>`. Create `.agent-temp/<branch>/logs/<task-id>.md`, creating directories as needed. If `.agent-temp/` doesn't exist, create it with a `.gitignore` containing `*`. If that log already exists, this is a rerun: keep working on the existing log.
 
 ## While you work
 
-Write tests only as `CLAUDE.md` specifies.
+Write tests only as `AGENTS.md` and `CLAUDE.md` specify.
 
-Run typechecking regularly, and whatever other checks `CLAUDE.md` specifies. If the project has tests, run single test files regularly and the full test suite once at the end.
+Run typechecking regularly, and whatever other checks `AGENTS.md` and `CLAUDE.md` specify. If the project has tests, run single test files regularly and the full test suite once at the end.
 
 If the work needs something that departs from the spec or task, make small departures and keep going, noting each one in the decision log. If a departure would change the architecture or affect other tasks, stop and discuss it with the developer.
 

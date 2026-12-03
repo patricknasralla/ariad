@@ -24,7 +24,7 @@ Never fill a gap with your own decision. Anything in the spec the developer didn
 
 ### 3. Create the branch
 
-Pick a branch name yourself, `<type>-<description>`, with no `/`. The type is free choice, such as `feat`, `fix` or `chore`. Follow any naming rules in `CLAUDE.md`.
+Pick a branch name yourself, `<type>-<description>`, with no `/`. The type is free choice, such as `feat`, `fix` or `chore`. Follow any naming rules in `AGENTS.md` and `CLAUDE.md` (both if present).
 
 If you're not on `main`, or the working tree is dirty, warn the developer and ask how to proceed. Otherwise create the branch off `main` and switch to it. `<branch>` is the new branch's name.
 
@@ -36,7 +36,7 @@ The spec covers this work. Where `docs/spec.md` exists, writing it as a delta ag
 
 Then point the developer to the **Flow** section as the quickest way to check you agree.
 
-Project style and testing decisions belong in `CLAUDE.md`, not the spec.
+Project style and testing decisions belong in `AGENTS.md` and `CLAUDE.md`, not the spec.
 
 <spec-format>
 

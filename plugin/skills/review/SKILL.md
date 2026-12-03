@@ -32,7 +32,7 @@ If `.agent-temp/` doesn't exist, create it with a `.gitignore` containing `*`. C
 
 ### 3. Find the sources
 
-- **Standards sources**: `CLAUDE.md`, plus every other file that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
+- **Standards sources**: `AGENTS.md` and `CLAUDE.md` (both if present), plus every other file that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
 - **Spec sources**: the branch spec at `.agent-temp/<branch>/spec.md`, `docs/spec.md` if it exists, and the task being implemented in `.agent-temp/<branch>/tasks/`. Take the task from the argument when one is given, as `/implement` does. Otherwise identify it from this conversation, and if you can't tell which task it is, ask.
 
 ### 4. Spawn both sub-agents in parallel

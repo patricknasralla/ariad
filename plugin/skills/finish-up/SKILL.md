@@ -8,7 +8,7 @@ Close out this task: bring the branch spec, tasks and other walkthroughs back in
 
 This runs at the end of a task context (`/implement <task>`), and commits the task's code. Planning files are git-ignored, so there is no `/finish-up` after planning.
 
-**Never touch `docs/`, `README.md` or `CLAUDE.md`.** Bringing those in line is `/to-pr`'s job.
+**Never touch `docs/`, `README.md`, `AGENTS.md` or `CLAUDE.md`.** Bringing those in line is `/to-pr`'s job.
 
 ## 1. Check it's finished
 
@@ -44,7 +44,7 @@ Leave the current walkthrough, `.agent-temp/<branch>/walkthroughs/<task-id>.md`,
 
 ## 6. Commit
 
-Commit the work, following the rules in `CLAUDE.md`. Only ask if they leave something unclear. Stage files explicitly so nothing unrelated goes in, and don't push unless those rules say to.
+Commit the work, following the rules in `AGENTS.md` and `CLAUDE.md` (both if present). Only ask if they leave something unclear. Stage files explicitly so nothing unrelated goes in, and don't push unless those rules say to.
 
 ## 7. Clear the review files
 

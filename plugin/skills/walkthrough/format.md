@@ -17,7 +17,7 @@ Shared by `/walkthrough` (task walkthroughs) and `/to-pr` (PR walkthroughs). Eac
 - **Skip list**: mechanical or uninteresting files the reader can ignore.
 - **Manual tests**: how to spin the work up and what to check by hand, on page 0 after the cross-cutting decisions. Give the setup in prose, then optionally one or more fenced command blocks, then a numbered list of checks, each saying what to do and what to expect. Unlike the narratives, this section may contain lists and fenced blocks.
   - **Inclusion**: only checks that automated tests can't cover, such as UI, editor or extension-host behaviour, or visual output. A check that could be scripted points to a missing test, which belongs in the weak spots instead.
-  - **Sources**: take spin-up commands only from `CLAUDE.md`, the README or the conversation, and never invent one. If no grounded way to run the work exists, write `None.`
+  - **Sources**: take spin-up commands only from `AGENTS.md` and `CLAUDE.md` (both if present), the README or the conversation, and never invent one. If no grounded way to run the work exists, write `None.`
 - **Diagrams**: the summary has one overview Mermaid diagram that doubles as the tour map, with nodes tagged by stop number. Give a stop its own diagram only where a flow or interface change spans several symbols. Diagrams show the delta and interface changes, not the whole system, and stay small.
 - **Brevity**: say each thing once, in as few words as carry it. The one intended overlap is between a narrative and its decisions: the narrative carries the reasoning, and each `Why:` is the short version hooked to the code.
 
@@ -151,5 +151,5 @@ For each finding, decide where the error lies.
 - **The walkthrough is wrong**: regenerate the whole walkthrough with the findings as input, then verify again. Regenerate rather than deleting claims, since deleting claims can break the logical sequence. Resolve a coverage gap by adding the symbol to a stop or the skip list. Resolve a narrative/decision mismatch by fixing the narrative, unless the sources show the decision entry is the one missing something.
 - **The sources and the code disagree, or it's unclear which is wrong**: pause. Report the findings to the developer and change nothing, since fixing the walkthrough could launder a bug into a documented decision. Wait for their verdict:
   - *The code is fine*: treat it as a walkthrough error and regenerate.
-  - *Fix the code*: fix it, run the checks `CLAUDE.md` specifies, update the sources the skill names, regenerate the walkthrough, and reset the pass count to 0 before verifying again.
+  - *Fix the code*: fix it, run the checks `AGENTS.md` and `CLAUDE.md` specify, update the sources the skill names, regenerate the walkthrough, and reset the pass count to 0 before verifying again.
 - **The third pass fails** (pass count 3): stop verifying and report to the developer. Write each open finding into the walkthrough as a weak spot on the relevant stop, and wherever else the skill says.

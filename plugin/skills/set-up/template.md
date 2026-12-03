@@ -1,5 +1,5 @@
 <!--
-Template for a project's CLAUDE.md. Replace each {{slot}} using the options below, and remove this comment.
+Template for a project's AGENTS.md. Replace each {{slot}} using the options below, and remove this comment.
 
 {{docstring rule}}
 - Application: One-line docstring only when it states what the signature can't: input format, return shape, or key/complex behaviour.
@@ -22,7 +22,7 @@ Template for a project's CLAUDE.md. Replace each {{slot}} using the options belo
 - None: No AI attribution in commits or PRs.
 - Keep: Remove this line.
 -->
-# CLAUDE.md
+# AGENTS.md
 
 {{project description}} Spec: `docs/spec.md`. Working files: `.agent-temp/<branch>/`.
 

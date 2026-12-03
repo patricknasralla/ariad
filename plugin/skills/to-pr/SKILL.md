@@ -16,7 +16,7 @@ All steps run in this one context, through PR review. If the session closes, the
 
 Read `../walkthrough/format.md`, relative to this skill's base directory, before step 5. It holds the walkthrough content rules, anchors, schema and verifier loop.
 
-`<branch>` is `git branch --show-current`. The default branch is the one `CLAUDE.md` names, falling back to `main`; it is called `main` below.
+`<branch>` is `git branch --show-current`. The default branch is the one named in `AGENTS.md` and `CLAUDE.md` (both if present), falling back to `main`; it is called `main` below.
 
 ## 1. Preconditions
 
@@ -31,7 +31,7 @@ Check each of these. For each failure, warn the developer and ask how to proceed
 
 ## 2. Merge `main`
 
-Fetch, then merge `origin/main` into the branch. Merge, don't rebase. If it conflicts, resolve the conflicts, run the checks `CLAUDE.md` specifies, then show the developer the resolution and wait for their approval before committing the merge.
+Fetch, then merge `origin/main` into the branch. Merge, don't rebase. If it conflicts, resolve the conflicts, run the checks `AGENTS.md` and `CLAUDE.md` specify, then show the developer the resolution and wait for their approval before committing the merge.
 
 ## 3. Open a draft PR
 
@@ -65,7 +65,7 @@ The skeleton is fixed: drop the HTML comments, but don't add, rename or reorder 
 - **Decisions**: each new entry is short and links `docs/walkthroughs/<PR-id>-<branch>.md`.
 - **Rewrite in place**: edit or delete content this branch made obsolete or contradicted. Don't mark it as superseded; the PR walkthrough holds the history.
 
-Then update `README.md` and `CLAUDE.md` wherever this branch made them untrue. Only change what this branch made untrue.
+Then update `README.md`, `AGENTS.md` and `CLAUDE.md` wherever this branch made them untrue. Only change what this branch made untrue.
 
 ## 5. Write the PR walkthrough
 
@@ -99,7 +99,7 @@ Write `docs/walkthroughs/<PR-id>-<branch>.md`, creating directories as needed. F
 - **Merge** repeated decisions into one entry.
 - **Weak spots**: keep every weak spot still unresolved in the final code. Drop those a later task fixed.
 - **Manual tests**: merge the task walkthroughs' Manual tests into one PR-level set for a teammate. Drop checks that later tasks made irrelevant, merge duplicates, and keep setup commands grounded as `format.md` requires. Task walkthroughs at version 1.0 have no Manual tests.
-- **Skip list**: include `docs/spec.md` and any `README.md` or `CLAUDE.md` changes made in step 4, since the approval gate covers them.
+- **Skip list**: include `docs/spec.md` and any `README.md`, `AGENTS.md` or `CLAUDE.md` changes made in step 4, since the approval gate covers them.
 
 ### Verify
 
@@ -115,7 +115,7 @@ Run the verifier loop in `format.md`.
 Show the developer:
 
 - the `docs/spec.md` diff
-- the `README.md` and `CLAUDE.md` diff, if any
+- the `README.md`, `AGENTS.md` and `CLAUDE.md` diff, if any
 - the PR walkthrough
 - any code fixed during verification
 
@@ -123,7 +123,7 @@ Apply their edits and wait for their approval. **Nothing is committed before the
 
 ## 7. Commit, push, mark ready
 
-1. Commit the docs and any verification fixes, following the commit rules in `CLAUDE.md`, staging files by name.
+1. Commit the docs and any verification fixes, following the commit rules in `AGENTS.md` and `CLAUDE.md`, staging files by name.
 2. Push.
 3. `gh pr edit <PR-id> --body <body>`: a short summary of the PR, plus a link to the walkthrough on the branch (`<repo URL>/blob/<branch>/docs/walkthroughs/<PR-id>-<branch>.md`, with the URL from `gh repo view --json url`).
 4. `gh pr ready <PR-id>`.
@@ -152,7 +152,7 @@ For each new comment, either change the code or push back with evidence from the
 
 ### One round = one commit
 
-1. Run the checks `CLAUDE.md` specifies. Never push a failing build.
+1. Run the checks `AGENTS.md` and `CLAUDE.md` specify. Never push a failing build.
 2. Commit the round's changes in one commit, and push.
 3. Reply in each thread (`gh api repos/{owner}/{repo}/pulls/<PR-id>/comments/<comment-id>/replies -f body=...`): cite the commit sha ("Fixed in `abc1234`"), or explain the push-back. Answer top-level PR comments with `gh pr comment`.
 
