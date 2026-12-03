@@ -1,0 +1,22 @@
+{
+  "name": "ariad",
+  "version": "0.1.0",
+  "description": "Skills for specifying, implementing and reviewing projects in a tight developer/agent review loop. Some are adapted from Matt Pocock's skills.",
+  "author": {
+    "name": "Patrick Nasralla"
+  },
+  "license": "MIT",
+  "skills": [
+    "./skills/set-up",
+    "./skills/grill",
+    "./skills/to-spec",
+    "./skills/to-tasks",
+    "./skills/implement",
+    "./skills/walkthrough",
+    "./skills/review",
+    "./skills/respond",
+    "./skills/finish-up",
+    "./skills/to-pr",
+    "./skills/discuss"
+  ]
+}

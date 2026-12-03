@@ -1,0 +1,14 @@
+{
+	"name": "ariad",
+	"owner": {
+		"name": "Patrick Nasralla"
+	},
+	"description": "Skills for specifying, implementing and reviewing projects in a tight developer/agent review loop.",
+	"plugins": [
+		{
+			"name": "ariad",
+			"source": "./plugin",
+			"description": "Skills for specifying, implementing and reviewing projects in a tight developer/agent review loop."
+		}
+	]
+}
