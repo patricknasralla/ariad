@@ -68,7 +68,7 @@ The summary and stop narratives share one rule, plain paragraphs only, so one re
 
 - Anchors: `src/core/walkthrough/lines.ts#WalkthroughLines.narrative`, `src/core/walkthrough/lines.ts#WalkthroughLines.stop`, `src/core/walkthrough/parse.ts#parseWalkthrough`
 - Tests: `src/core/walkthrough/parse.test.ts`
-- Why: the summary ends at ```` ```mermaid ````, and a stop narrative at ```` ```mermaid ```` or `### Decisions`. Both refuse headings, any other fence and list lines, and fail at the narrative's start on EOF. A heading in the summary almost always means the diagram is missing, so the message reads "Summary can't contain a heading; expected ```mermaid". The overview diagram stays required even for a small change, because the schema marks only the stop diagram `[optional]`. Making it optional is a code-skills schema change first.
+- Why: the summary ends at ` ```mermaid `, and a stop narrative at ` ```mermaid ` or `### Decisions`. Both refuse headings, any other fence and list lines, and fail at the narrative's start on EOF. A heading in the summary almost always means the diagram is missing, so the message reads "Summary can't contain a heading; expected ```mermaid". The overview diagram stays required even for a small change, because the schema marks only the stop diagram `[optional]`. Making it optional is a code-skills schema change first.
 - Alternatives: none considered
 
 #### D1.3: Manual tests read separately from narratives

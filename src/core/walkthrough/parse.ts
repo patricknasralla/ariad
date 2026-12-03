@@ -4,10 +4,10 @@ import type { Context, Stop, Walkthrough } from "./model";
 export { WalkthroughParseError };
 
 /** The schema major this parser reads; any minor of it is accepted. */
-const SCHEMA_MAJOR = 2;
+export const SCHEMA_MAJOR = 2;
 const CONTEXTS: readonly Context[] = ["full", "compacted", "fresh", "overview"];
 
-/** Follows code-skills `skills/walkthrough/format.md`; throws on any departure from it. */
+/** Follows `plugin/skills/walkthrough/format.md`; throws on any departure from it. */
 export function parseWalkthrough(text: string): Walkthrough {
 	const lines = new WalkthroughLines(text);
 
