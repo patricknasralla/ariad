@@ -59,7 +59,7 @@ unzip -l ariad-0.1.0.vsix
 
 The skills keep their own plugin manifest, moved into `plugin/`. Its skill paths are relative to the plugin root, so they still resolve; only the name, version and the credit line changed. The root marketplace points at `./plugin`, so `claude plugin marketplace add ./` locally, or `patricknasralla/ariad` from GitHub, finds it and users install `ariad@ariad`. The marketplace repeats the plugin's description at its top level, because without it the validator warns.
 
-Biome formats Markdown, and the project's format command rewrote every copied skill. The skills are prose for agents, not code Biome should own, so `plugin/` is excluded from Biome entirely.
+Biome formats Markdown, and the project's format command rewrote every copied skill. The skills are prose for agents, not code Biome should own, so `plugin/` is excluded from Biome entirely. In PR review, `biome.json`'s `$schema` also moved from the biomejs.dev URL to the copy in `node_modules`, because VS Code refuses to load a schema from an untrusted remote location.
 
 ### Decisions
 
@@ -83,6 +83,13 @@ Biome formats Markdown, and the project's format command rewrote every copied sk
 - Tests: none
 - Why: `npx biome format --write .` reformatted the copied skills, for example adding a blank line after the frontmatter. Side effect: `plugin/.claude-plugin/plugin.json` keeps 2-space indentation, while the root `marketplace.json` is formatted by Biome with tabs.
 - Alternatives: disabling the Markdown formatter globally (rejected: a wider change than needed); no exclusion (raised by the Spec review as unrequested; kept, since without it the format command breaks the copy).
+
+#### D1.4: Biome `$schema` points at `node_modules`
+
+- Anchors: `biome.json`
+- Tests: none
+- Why: VS Code warned that `https://biomejs.dev/schemas/2.6.9/schema.json` is untrusted and wouldn't load it (raised in PR review). The local `./node_modules/@biomejs/biome/configuration_schema.json` loads without a trust prompt and always matches the installed Biome version.
+- Alternatives: keep the URL and trust biomejs.dev in each contributor's `json.schemaDownload.trustedDomains` (rejected: a per-machine setting every contributor would have to add).
 
 ### Weak spots
 
@@ -150,7 +157,7 @@ None.
 
 The repo follows its own pattern: the rules moved from `CLAUDE.md` to `AGENTS.md`, and `CLAUDE.md` is now the single line `@AGENTS.md`. The header describes both halves. Commands, Principles, Style, Testing, Ask first and Git are carried over verbatim, and Workflow is copied from `/set-up`'s template, which drops the superseded `reviewy` workflow and keeps skill names bare.
 
-Two sections are new. `## Contracts and versions` says `format.md` and the parser change together, citing the version-sync test, and that the four versions are independent. It's appended after Git so the template's sections keep their order. `## Finally` is a filter for careless PRs: agents make a fixed line, in which the human author says they read and checked the work, the first line of every PR description. The human deletes it after reading, so a PR still carrying it wasn't read. Its wording is tuned so agents follow it, and it's deliberately not mentioned in `CONTRIBUTING.md`.
+One section is new. `## Contracts and versions` says `format.md` and the parser change together, citing the version-sync test, and that the four versions are independent. It's appended after Git so the template's sections keep their order.
 
 ### Decisions
 
@@ -168,19 +175,9 @@ Two sections are new. `## Contracts and versions` says `format.md` and the parse
 - Why: the note is about the repo's cross-half contract, not code style or a list of prompts. Appending it after Git keeps the template's section order; it was first placed after Style, and the Spec review flagged that as breaking the order.
 - Alternatives: bullets under Style (rejected: not about code style) or under Ask first (rejected: that's a list of prompts, not facts).
 
-#### D4.3: Agents start PR descriptions with a human-author line
-
-- Anchors: `AGENTS.md`
-- Tests: none
-- Why: the developer asked for it as a filter for slop PRs. The line sits in a fenced block so it's copied literally (a blockquote risked its `>` being copied). The rule frames it as a check on the human, so an agent doesn't balk at attesting for them. It covers rewrites, since `/to-pr` replaces its placeholder body with `gh pr edit`, but never re-adds a removed line, and it excludes PR comments and review replies.
-- Alternatives: the developer's original one-sentence wording (reworded at their invitation, see Why); disclosing in `CONTRIBUTING.md` that PRs still carrying the line get closed (rejected by the developer: it's deliberately an undisclosed careless-contributor test).
-
 ### Weak spots
 
-#### W4.1: The PR line is only a prompt-level filter
-
-- Anchors: `AGENTS.md`
-- Detail: it reaches only agents that load `AGENTS.md` or `CLAUDE.md` in this repo, a contributor's own skill or system prompt can override it, and it can't catch a contributor who deletes the line without reading. Left: inherent to a prompt-level filter.
+None.
 
 ## Stop 5: Open-source packaging
 
