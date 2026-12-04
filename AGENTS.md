@@ -34,6 +34,7 @@ These are judgement calls.
 ## Testing
 
 - Cover non-obvious behaviour, gotchas, edge cases and side effects, not obvious code.
+- Unit tests go in a `__test__/` folder beside the code they test: `src/core/walkthrough/parse.ts` → `src/core/walkthrough/__test__/parse.test.ts`. Test-only fixtures go in `__test__/fixtures/` beside the module they exercise; other tests reference them there. Extension tests stay in `test/extension/`.
 
 ## Ask first
 
@@ -58,6 +59,6 @@ This project uses the Ariad plugin. The developer runs the skills; don't start t
 
 ## Contracts and versions
 
-- `plugin/skills/walkthrough/format.md` owns the walkthrough schema, and `src/core/walkthrough/parse.ts` parses it. Change them together: a schema-major bump in `format.md` without the matching `SCHEMA_MAJOR` fails the version-sync test, `src/core/walkthrough/schema-version.test.ts`.
-- `plugin/skills/walkthrough/check.mjs` is the parser bundled for the skills, and is committed. Rebuild it with `npm run build:check` after changing the parser; `src/cli/check-walkthrough.test.ts` fails while it's stale.
+- `plugin/skills/walkthrough/format.md` owns the walkthrough schema, and `src/core/walkthrough/parse.ts` parses it. Change them together: a schema-major bump in `format.md` without the matching `SCHEMA_MAJOR` fails the version-sync test, `src/core/walkthrough/__test__/schema-version.test.ts`.
+- `plugin/skills/walkthrough/check.mjs` is the parser bundled for the skills, and is committed. Rebuild it with `npm run build:check` after changing the parser; `src/cli/__test__/check-walkthrough.test.ts` fails while it's stale.
 - The skills release (`plugin/.claude-plugin/plugin.json`), extension release (`package.json`), walkthrough schema (`format.md`) and review file (its JSON `version`) are versioned independently.

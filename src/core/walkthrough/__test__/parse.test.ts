@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseWalkthrough, WalkthroughParseError } from "./parse";
+import { parseWalkthrough, WalkthroughParseError } from "../parse";
 
 const fixture = readFileSync(
 	join(__dirname, "fixtures", "2-feat-team-artifacts.md"),

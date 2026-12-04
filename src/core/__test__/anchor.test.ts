@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSymbol, findSymbolFallback, parseAnchor } from "./anchor";
+import { findSymbol, findSymbolFallback, parseAnchor } from "../anchor";
 
 describe("parseAnchor", () => {
 	it("parses a bare path", () => {

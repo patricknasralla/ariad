@@ -1,5 +1,5 @@
-import { buildReview } from "../build";
-import type { Draft, ReviewSet } from "../model";
+import { buildReview } from "../../build";
+import type { Draft, ReviewSet } from "../../model";
 
 const lines = (n: number) =>
 	Array.from({ length: n }, (_, i) => `line ${i + 1} text`);

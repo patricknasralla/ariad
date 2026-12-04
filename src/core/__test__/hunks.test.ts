@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hunkRanges, newFileRanges } from "./hunks";
+import { hunkRanges, newFileRanges } from "../hunks";
 
 const diff = (...hunks: string[]) =>
 	[

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { sampleReview } from "./fixtures/sample-review";
-import { renderPr } from "./render-pr";
+import { renderPr } from "../render-pr";
 
 test("renderPr: header, then the task render's sections", () => {
 	expect(

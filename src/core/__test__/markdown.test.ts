@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderInline, renderMarkdown } from "./markdown";
+import { renderInline, renderMarkdown } from "../markdown";
 
 const renderers = [
 	["renderMarkdown", renderMarkdown],

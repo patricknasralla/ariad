@@ -6,7 +6,8 @@ import { build } from "vite";
 import { expect, it } from "vitest";
 
 const bundle = "plugin/skills/walkthrough/check.mjs";
-const fixture = "src/core/walkthrough/fixtures/2-feat-team-artifacts.md";
+const fixture =
+	"src/core/walkthrough/__test__/fixtures/2-feat-team-artifacts.md";
 
 function check(path: string): { code: number; out: string } {
 	try {

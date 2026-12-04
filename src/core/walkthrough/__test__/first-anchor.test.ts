@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { firstAnchor } from "./first-anchor";
-import { parseWalkthrough } from "./parse";
+import { firstAnchor } from "../first-anchor";
+import { parseWalkthrough } from "../parse";
 
 const walkthrough = parseWalkthrough(
 	readFileSync(join(__dirname, "fixtures", "2-feat-team-artifacts.md"), "utf8"),
