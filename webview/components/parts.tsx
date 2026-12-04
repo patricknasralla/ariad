@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import snarkdown from "snarkdown";
+import { renderInline, renderMarkdown } from "../../src/core/markdown";
 import type {
 	Decision as DecisionModel,
 	WeakSpot as WeakSpotModel,
@@ -7,7 +7,6 @@ import type {
 import type { ChangeKind } from "../../src/core/walkthrough/sections";
 import { post } from "../vscode";
 
-// No sanitisation: walkthroughs are local files (spec: out of scope for the prototype).
 export function Prose({
 	markdown,
 	block,
@@ -19,7 +18,9 @@ export function Prose({
 	return (
 		<Tag
 			class="prose"
-			dangerouslySetInnerHTML={{ __html: snarkdown(markdown) }}
+			dangerouslySetInnerHTML={{
+				__html: block ? renderMarkdown(markdown) : renderInline(markdown),
+			}}
 		/>
 	);
 }

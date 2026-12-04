@@ -151,10 +151,6 @@ code {
 	background: none;
 }
 
-a {
-	color: var(--vscode-textLink-foreground);
-}
-
 .field {
 	margin: 4px 0;
 }
@@ -269,6 +265,11 @@ button.secondary {
 article > .marker {
 	display: inline-block;
 	margin-left: 0;
+}
+
+/* markdown-it wraps block prose in <p>; keep the panel's tight rhythm. */
+.prose p {
+	margin: 6px 0;
 }
 
 .manual-tests pre {
