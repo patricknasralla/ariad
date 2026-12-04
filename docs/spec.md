@@ -22,7 +22,7 @@ The two halves meet at two contracts: the walkthrough schema (owned by `plugin/s
 
 - **`src/core/`** never imports `vscode`, so Vitest tests it without the extension host: walkthrough parsing and section snapshots, anchor grammar and symbol matching, discovery ranking, diff hunk ranges, and the review model, build, merge and renderers.
 - **`src/extension/`** is the extension host. It owns all state, wires git, the session, the webview view, navigation, diff mode, comments and review output.
-- **`webview/`** is a Preact app in the secondary sidebar. It only renders host state and posts intents; `src/shared/messages.ts` holds the message types. Rendering is safe by default: prose goes through markdown-it (`src/core/markdown.ts`) with no raw HTML, links or images; a CSP allows script, styles, images and fonts only from the extension bundle, so nothing loads from the network; Mermaid runs in `strict` mode.
+- **`webview/`** is a Preact app in the secondary sidebar. It only renders host state and posts intents; `src/shared/messages.ts` holds the message types. Rendering is safe by default: prose goes through markdown-it (`src/core/markdown.ts`) with no raw HTML, links or images; a CSP allows script, styles, images and fonts only from the extension bundle, so nothing loads from the network; Mermaid runs in `strict` mode. Icons are codicons (`@vscode/codicons`), bundled with the webview.
 - **Session state** (`none`, `open` or `frozen`, with the path, the branch at open time, the page and the last parsed walkthrough), **drafts** and **section baselines** persist in `workspaceState`, so a reload reopens the same page with its comments and change markers.
 - **Git** goes only through the built-in `vscode.git` API: the branch from `repository.state`, base documents through `toGitUri` (read as `git:` documents), patches through `repository.diffWith`. No shelling out.
 - **Build**: Vite builds the webview (Preact, with Mermaid's lazy chunks under a relative base) and the CJS extension host. Extension tests run through `@vscode/test-cli` against this repo as the workspace. `.vscodeignore` is an allowlist, so the `.vsix` holds only `dist/`, `media/`, `package.json`, `README.md` and `LICENSE`.
@@ -51,7 +51,9 @@ The two halves meet at two contracts: the walkthrough schema (owned by `plugin/s
 
 ### Walkthrough list
 
-The Ariad view lists the current branch's walkthroughs: the PR walkthrough `docs/walkthroughs/<PR-id>-<branch>.md` first, then task walkthroughs in `.agent-temp/<branch>/walkthroughs/` by name, plus Open… (any `.md`) and refresh. It updates on branch change, file changes under `docs/` and `.agent-temp/`, and window focus. An open walkthrough, and its page, reopens across reloads.
+The Ariad view lists the current branch's walkthroughs: the PR walkthrough `docs/walkthroughs/<PR-id>-<branch>.md` first, then task walkthroughs in `.agent-temp/<branch>/walkthroughs/` by name. The header shows the branch name with refresh and Open… (any `.md`) icon buttons; with no walkthroughs, a muted line offers the same Open…. It updates on branch change, file creation, change or deletion under `docs/` and `.agent-temp/`, and window focus. An open walkthrough, and its page, reopens across reloads.
+
+A task row shows a badge when its review file (`.agent-temp/<branch>/reviews/<task-id>.json`) exists: **Emitted** if the walkthrough still matches the baseline taken at that Emit, **Updated** if it has changed since (typically `/respond` patched it). No review file, no badge. A missing baseline or an unparsable walkthrough shows **Emitted**; a change that only removes sections leaves it **Emitted**. PR rows never show a badge.
 
 ### Reading a walkthrough
 
@@ -61,7 +63,9 @@ Prose renders as markdown (bold, emphasis, code, lists, fenced blocks). Raw HTML
 
 Page 0 is the summary: its paragraphs, the overview diagram, cross-cutting decisions, Manual tests (markdown, with a Copy button on each code block) and the skip list. Pages 1…N are the stops: each has one `Anchor`, a narrative, an optional diagram, decisions and weak spots. Every decision carries `Tests` (anchors or none). Entering page 0 opens the first cross-cutting decision's first anchor; entering a stop opens its `Anchor`.
 
-**Anchors** (`path`, `path#Symbol`, `path#A.B`, optionally ` (removed)`) are clickable in `Anchors:` and `Tests:` fields, skip paths and Mermaid nodes. They open in a preview tab in the active group, with the cursor on the symbol: resolved through the document symbol provider, then a regex fallback. A missing symbol warns and opens the top of the file; a missing file warns and opens nothing. `(removed)` anchors open the diff with the cursor on the base side. Only the most recent open shows its editor.
+**Navigation**: the header has back, summary, a position label and forward; every page ends with back and summary (on stops) and a `next stop` button, disabled on the last stop. The position label opens a quick-pick of all pages, each marked **New** if the page's own block (`summary` or `stop-<N>`) is new, else **Changed** if any section on it changed, since the last Emit or To Clipboard. Every page change scrolls to the top and opens the page's first anchor. Frozen disables all of it.
+
+**Anchors** (`path`, `path#Symbol`, `path#A.B`, optionally ` (removed)`) are clickable pills (the stop anchor, decision and weak-spot anchors, tests, skip paths) and Mermaid nodes. They open in a preview tab in the active group, with the cursor on the symbol: resolved through the document symbol provider, then a regex fallback. A missing symbol warns and opens the top of the file; a missing file warns and opens nothing. `(removed)` anchors open the diff with the cursor on the base side. Only the most recent open shows its editor.
 
 **Diagrams** render with Mermaid in `strict` mode, themed by VS Code's light or dark kind. Links are stripped from the rendered SVG, so `click X href` does nothing. Each node is labelled `[N] <anchor>`; clicking it goes to page N and opens that anchor. A render failure is treated like a parse error.
 
@@ -81,7 +85,7 @@ A successful Emit or To Clipboard snapshots every section of the walkthrough (su
 
 While a walkthrough is open and not frozen, the reviewer comments through VS Code's comment UI: one standalone, editable draft per thread, plus a general comment in the sidebar footer. Drafts persist silently. Close with drafts asks before dropping them.
 
-- **Task mode** (`Context` isn't `overview`): any line of any repo file, or of its base side in a diff. **Emit** writes `.agent-temp/<branch>/reviews/<task-id>.json` and `.md` (asking before overwriting), then clears the drafts. **Restore** is enabled while those files exist; it merges them back into the drafts and deletes them. `/respond` reads the `.md`.
+- **Task mode** (`Context` isn't `overview`): any line of any repo file, or of its base side in a diff. **Emit** writes `.agent-temp/<branch>/reviews/<task-id>.json` and `.md` (asking before overwriting), clears the drafts and returns to the list. If nothing is written (no drafts, overwrite cancelled, an error), the walkthrough stays open. **Restore** is enabled while those files exist; it merges them back into the drafts and deletes them. `/respond` reads the `.md`.
 - **PR mode** (`Context: overview`): only lines inside the diff hunks of `Base` against the working tree, context lines included, on either side; a file absent at `Base` counts as one hunk. **To Clipboard** copies a markdown review for GitHub and keeps the drafts. **Clear** is enabled only after a copy with no draft change since, and asks before deleting the drafts.
 
 ### `/set-up`
@@ -221,6 +225,8 @@ Puts the agent into a peer discussion for the rest of the session: opinions, alt
 - **Skills parse-check walkthroughs with the extension's parser**, not by self-review against `format.md`, so format errors are fixed before the verifier sees them. See [the parse-check walkthrough](walkthroughs/4-feat-walkthrough-parse-check.md).
 - **`AGENTS.md` holds the rules, `CLAUDE.md` imports it**, so Claude Code and harnesses that read `AGENTS.md` natively share one set of rules. See [the merge-skills walkthrough](walkthroughs/3-feat-merge-skills.md).
 - **Walkthroughs never put a link in the panel.** Markdown links, images and Mermaid `click … href` are disabled or stripped rather than filtered by scheme, which also rules out phishing links and tracking pixels. Strict Mermaid alone still renders `href` links, hence the unwrap. See [the safe-rendering walkthrough](walkthroughs/5-fix-safe-webview-rendering.md).
+- **List badges are gated on the review file**: baselines are never cleaned up, so without that gate **Updated** would linger after `/finish-up` deletes the review files. See [the webview UX walkthrough](walkthroughs/7-feat-webview-ux-pass.md).
+- **Emit returns to the list**: after a successful Emit the drafts are cleared and the next step happens in the agent, so staying on the walkthrough was a dead end. See [the webview UX walkthrough](walkthroughs/7-feat-webview-ux-pass.md).
 - **No TDD; tests per the project rules.** Testing is a project style decision, not a workflow step.
 - **Machine review before manual review.** `/implement` runs review, auto-respond and the walkthrough itself, so the developer's first look is at code the agents have already reviewed and fixed, guided by a walkthrough of the result.
 - **`/respond auto` never asks.** Questions become push-backs logged as weak spots, so they reach the developer through the walkthrough rather than stalling `/implement`.
