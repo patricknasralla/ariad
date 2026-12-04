@@ -47,3 +47,26 @@ export function changes(baseline: Sections, current: Sections): Changes {
 	}
 	return out;
 }
+
+/**
+ * A page's marker: `new` if its own block (`summary`, or `stop-<N>`) is new,
+ * else `changed` if any section on the page is in `changes`.
+ * Page 0 is the summary with the cross-cutting sections; page N is stop N.
+ */
+export function pageChange(
+	w: Walkthrough,
+	changed: Changes,
+	page: number,
+): ChangeKind | undefined {
+	const stop = w.stops[page - 1];
+	const own = stop ? stopKey(stop.number) : "summary";
+	if (changed[own] === "new") return "new";
+	const keys = stop
+		? [
+				own,
+				...stop.decisions.map((d) => d.id),
+				...stop.weakSpots.map((ws) => ws.id),
+			]
+		: [own, "manual-tests", "skip", ...w.decisions.map((d) => d.id)];
+	return keys.some((key) => changed[key]) ? "changed" : undefined;
+}

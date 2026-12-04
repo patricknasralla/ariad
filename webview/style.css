@@ -14,24 +14,40 @@ button {
 .list header {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	gap: 2px;
 	padding: 6px 0;
 }
 
 .branch {
+	flex: 1;
+	min-width: 0;
 	font-weight: 600;
+	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
 button.icon {
+	display: inline-flex;
+	align-items: center;
 	background: none;
 	border: none;
 	border-radius: 4px;
-	padding: 2px 6px;
+	padding: 3px;
 }
 
-button.icon:hover {
+button.link {
+	padding: 0;
+	border: none;
+	background: none;
+	color: var(--vscode-textLink-foreground);
+}
+
+button.link:hover {
+	text-decoration: underline;
+}
+
+button.icon:hover:not(:disabled) {
 	background: var(--vscode-toolbar-hoverBackground);
 }
 
@@ -50,11 +66,18 @@ ul {
 }
 
 button.entry {
+	display: flex;
+	align-items: center;
 	width: 100%;
 	text-align: left;
 	background: none;
 	border: none;
 	padding: 3px 4px;
+}
+
+button.entry .name {
+	flex: 1;
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -98,10 +121,21 @@ button.primary:hover {
 	background: var(--vscode-sideBar-background);
 }
 
-.position {
+button.position {
+	display: inline-flex;
 	flex: 1;
-	text-align: center;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	padding: 2px 0;
+	border: none;
+	border-radius: 4px;
+	background: none;
 	color: var(--vscode-descriptionForeground);
+}
+
+button.position:hover:not(:disabled) {
+	background: var(--vscode-toolbar-hoverBackground);
 }
 
 button.toggle {
@@ -250,7 +284,30 @@ button.secondary {
 	background: var(--vscode-button-secondaryBackground);
 }
 
+button.secondary:hover:not(:disabled) {
+	background: var(--vscode-button-secondaryHoverBackground);
+}
+
+/* `next stop` keeps the same right-aligned spot on every page. */
+.page-nav {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin: 16px 0 12px;
+}
+
+.page-nav button.next {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin-left: auto;
+	padding: 3px 4px 3px 10px;
+	border: none;
+	border-radius: 2px;
+}
+
 .marker {
+	flex: none;
 	margin-left: 6px;
 	padding: 0 5px;
 	border-radius: 3px;

@@ -173,6 +173,7 @@
 		"vscode:prepublish": "npm run build"
 	},
 	"dependencies": {
+		"@vscode/codicons": "^0.0.46-24",
 		"markdown-it": "^15.0.3",
 		"mermaid": "^12.3.0",
 		"preact": "^11.2.0"
@@ -190,5 +191,8 @@
 		"typescript": "^7.0.2",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2"
+	},
+	"allowScripts": {
+		"@vscode/vsce-sign@2.1.1": true
 	}
 }

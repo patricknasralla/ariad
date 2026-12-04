@@ -1,9 +1,14 @@
-import type { WalkthroughList } from "../core/discovery";
+import type { Badge } from "../core/review/badge";
 import type { Walkthrough } from "../core/walkthrough/model";
 import type { Changes } from "../core/walkthrough/sections";
 
 export type HostMessage =
-	| ({ type: "list"; branch: string | undefined } & WalkthroughList)
+	| {
+			type: "list";
+			branch: string | undefined;
+			prs: string[];
+			tasks: ListRow[];
+	  }
 	| {
 			type: "walkthrough";
 			model: Walkthrough;
@@ -14,6 +19,12 @@ export type HostMessage =
 			/** Section key → marker, against the last Emit or To Clipboard. */
 			changes: Changes;
 	  };
+
+/** A listed walkthrough's repo-relative path, and its review badge if emitted (task rows only). */
+export interface ListRow {
+	path: string;
+	badge: Badge | undefined;
+}
 
 /** `canEmit` enables the primary button: Emit (task) or To Clipboard (PR). */
 export interface Footer {
@@ -37,6 +48,7 @@ export type WebviewMessage =
 	| { type: "copy" }
 	| { type: "clear" }
 	| { type: "page"; page: number }
+	| { type: "jump" }
 	| { type: "anchor"; anchor: string }
 	| { type: "node"; stop: number; anchor: string }
 	| { type: "mermaidError"; message: string }

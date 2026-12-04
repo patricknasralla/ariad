@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderInline, renderMarkdown } from "../markdown";
+import { plainInline, renderInline, renderMarkdown } from "../markdown";
 
 const renderers = [
 	["renderMarkdown", renderMarkdown],
@@ -47,5 +47,25 @@ describe("renderMarkdown", () => {
 		const out = renderMarkdown("[x]: https://example.com\n\n[x]");
 		expect(out).not.toContain("<a");
 		expect(out).toContain("[x]: https://example.com");
+	});
+});
+
+describe("plainInline", () => {
+	it("keeps code span content and drops its backticks", () => {
+		expect(plainInline("`/to-pr` and `a*b`")).toBe("/to-pr and a*b");
+	});
+
+	it("drops emphasis markers", () => {
+		expect(plainInline("**bold**, *em* and _em_")).toBe("bold, em and em");
+	});
+
+	it("leaves links as written, since they render as text", () => {
+		expect(plainInline("see [x](https://example.com)")).toBe(
+			"see [x](https://example.com)",
+		);
+	});
+
+	it("decodes entities and keeps raw HTML as text", () => {
+		expect(plainInline("a &amp; <b>")).toBe("a & <b>");
 	});
 });

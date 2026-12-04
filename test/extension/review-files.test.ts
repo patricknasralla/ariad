@@ -76,7 +76,7 @@ suite("review files", () => {
 		});
 		await drafts.setGeneral("General.");
 
-		await files.emit(target);
+		assert.strictEqual(await files.emit(target), true);
 		assert.ok(drafts.isEmpty);
 		const json = vscode.Uri.joinPath(reviews, "01-x.json");
 		const set = parseReviewSet(
@@ -92,7 +92,7 @@ suite("review files", () => {
 			),
 		);
 		assert.deepStrictEqual(old?.excerpt.lines, base.split("\n").slice(0, 4));
-		assert.ok(await files.canRestore(target));
+		assert.ok(await files.hasReview(target));
 
 		await drafts.setGeneral("Later.");
 		await files.restore(target);
@@ -104,7 +104,7 @@ suite("review files", () => {
 				[2, "old", "Old."],
 			],
 		);
-		assert.ok(!(await files.canRestore(target)));
+		assert.ok(!(await files.hasReview(target)));
 		await assert.rejects(async () => {
 			await vscode.workspace.fs.stat(vscode.Uri.joinPath(reviews, "01-x.md"));
 		});
@@ -147,5 +147,47 @@ suite("review files", () => {
 		assert.deepStrictEqual(baselines.get(stored), baseline);
 		await drafts.clear();
 		await fs.rm(dir, { recursive: true });
+	});
+
+	test("emit returns false when it writes nothing; the badge follows the review file and baseline", async () => {
+		const files = new ReviewFiles(
+			root,
+			git,
+			drafts,
+			comments,
+			new Baselines(memento()),
+		);
+		const stored = `.agent-temp/${BRANCH}/walkthroughs/03-z.md`;
+		const file = vscode.Uri.joinPath(root, stored);
+		const writeFile = (text: string) =>
+			vscode.workspace.fs.writeFile(file, new TextEncoder().encode(text));
+		await writeFile(fixture);
+		const task = { path: stored, branch: BRANCH };
+		const target = { ...task, walkthrough: parseWalkthrough(fixture) };
+		assert.strictEqual(await files.badge(task), undefined);
+
+		assert.strictEqual(await files.emit(target), false);
+		assert.ok(!(await files.hasReview(task)));
+
+		await drafts.setGeneral("General.");
+		assert.strictEqual(await files.emit(target), true);
+		assert.strictEqual(await files.badge(task), "emitted");
+
+		await writeFile(fixture.replace("Previously 2.", "Previously 1."));
+		assert.strictEqual(await files.badge(task), "updated");
+		await writeFile("not a walkthrough");
+		assert.strictEqual(await files.badge(task), "emitted");
+
+		// Cancelling the overwrite prompt keeps the drafts.
+		await drafts.setGeneral("Again.");
+		const prompt = vscode.window.showWarningMessage;
+		vscode.window.showWarningMessage = async () => undefined;
+		try {
+			assert.strictEqual(await files.emit(target), false);
+		} finally {
+			vscode.window.showWarningMessage = prompt;
+		}
+		assert.strictEqual(drafts.value.general, "Again.");
+		await drafts.clear();
 	});
 });
