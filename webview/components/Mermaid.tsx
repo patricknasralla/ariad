@@ -18,17 +18,22 @@ export function Mermaid({ diagram }: { diagram: Diagram }) {
 			theme: theme === "light" ? "default" : "dark",
 			// Throw instead of drawing an error diagram, and clean up the temp element.
 			suppressErrorRendering: true,
+			// Already the default; pinned so walkthrough diagrams can't add HTML labels or click scripts.
+			securityLevel: "strict",
 		});
 		// The core parser owns the label grammar; match rendered labels against its nodes.
 		const nodes = new Map(
 			diagram.nodes.map((n) => [`[${n.stop}] ${n.anchor}`, n]),
 		);
 		mermaid.render(id, diagram.source).then(
-			({ svg, bindFunctions }) => {
+			({ svg }) => {
 				const container = ref.current;
 				if (cancelled || !container) return;
 				container.innerHTML = svg;
-				bindFunctions?.(container);
+				// Strict mode still renders `click X href "https://…"` as a link; unwrap it so diagrams can't link out.
+				for (const link of container.querySelectorAll("a")) {
+					link.replaceWith(...link.childNodes);
+				}
 				for (const element of container.querySelectorAll("g.node")) {
 					const node = nodes.get(element.textContent?.trim() ?? "");
 					if (!node) continue;

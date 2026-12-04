@@ -16,10 +16,13 @@ export class WalkthroughView implements vscode.WebviewViewProvider {
 		view.webview.options = { enableScripts: true, localResourceRoots: [dist] };
 		const asset = (name: string) =>
 			view.webview.asWebviewUri(vscode.Uri.joinPath(dist, name));
+		const csp = view.webview.cspSource;
+		// Styles allow 'unsafe-inline' because Mermaid injects a <style> into its SVG; scripts stay bundle-only.
 		view.webview.html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${csp}; style-src ${csp} 'unsafe-inline'; img-src ${csp} data:; font-src ${csp};">
 <link rel="stylesheet" href="${asset("index.css")}">
 </head>
 <body>

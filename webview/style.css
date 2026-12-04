@@ -151,10 +151,6 @@ code {
 	background: none;
 }
 
-a {
-	color: var(--vscode-textLink-foreground);
-}
-
 .field {
 	margin: 4px 0;
 }
