@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { renderTask } from "./render-task";
+import { renderTask } from "../render-task";
 import { sampleReview } from "./fixtures/sample-review";
 
 describe("renderTask", () => {

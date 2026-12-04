@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fence } from "./render-sections";
+import { fence } from "../render-sections";
 
 describe("fence", () => {
 	test("outgrows the longest backtick run", () => {

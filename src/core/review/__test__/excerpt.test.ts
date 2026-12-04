@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { excerpt } from "./excerpt";
+import { excerpt } from "../excerpt";
 
 describe("excerpt", () => {
 	const lines = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];

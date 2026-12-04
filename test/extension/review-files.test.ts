@@ -30,7 +30,7 @@ suite("review files", () => {
 	const drafts = new Drafts(memento(), () => {});
 	const fixturePath = path.join(
 		root.fsPath,
-		"src/core/walkthrough/fixtures/2-feat-team-artifacts.md",
+		"src/core/walkthrough/__test__/fixtures/2-feat-team-artifacts.md",
 	);
 	let fixture: string;
 	let target: ReviewTarget;

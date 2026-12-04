@@ -18,7 +18,7 @@ suite("PR review", () => {
 	const drafts = new Drafts(memento(), () => {});
 	const fixture = vscode.Uri.joinPath(
 		root,
-		"src/core/walkthrough/fixtures/2-feat-team-artifacts.md",
+		"src/core/walkthrough/__test__/fixtures/2-feat-team-artifacts.md",
 	);
 
 	suiteSetup(async () => {

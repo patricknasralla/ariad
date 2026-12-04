@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankWalkthroughs } from "./discovery";
+import { rankWalkthroughs } from "../discovery";
 
 describe("rankWalkthroughs", () => {
 	it("finds the branch's PR walkthrough", () => {

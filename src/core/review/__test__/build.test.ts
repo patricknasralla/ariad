@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { buildReview } from "./build";
-import { parseReviewSet } from "./model";
+import { buildReview } from "../build";
+import { parseReviewSet } from "../model";
 import { sampleReview } from "./fixtures/sample-review";
 
 describe("buildReview", () => {

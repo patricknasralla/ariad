@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type Span, selectionOf, spanOf } from "./selection";
+import { type Span, selectionOf, spanOf } from "../selection";
 
 // Lines of length 10, except line 2, which is empty.
 const lineLength = (line: number) => (line === 2 ? 0 : 10);

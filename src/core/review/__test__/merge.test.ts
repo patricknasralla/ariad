@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { merge } from "./merge";
-import type { DraftSet } from "./model";
+import { merge } from "../merge";
+import type { DraftSet } from "../model";
 import { sampleReview } from "./fixtures/sample-review";
 
 const current: DraftSet = {
