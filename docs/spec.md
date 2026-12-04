@@ -12,9 +12,9 @@ Users:
 - **The author**, a developer working with a single agent who wants to understand, and be responsible for, every line before anyone else reviews it. They review their own task walkthroughs (from `/walkthrough`) and emit comments as a review file for the agent's `/respond` skill (**task mode**, the author loop).
 - **A teammate** reviews the PR walkthrough (from `/to-pr`) and copies comments to the clipboard to paste into GitHub (**PR mode**, the reviewer loop).
 
-The two halves meet at two contracts: the walkthrough schema (owned by `plugin/skills/walkthrough/format.md`) and the review file's path and format (owned by the extension). Ariad is a prototype to test whether walkthrough-guided review works. It is MIT licensed.
+The two halves meet at two contracts: the walkthrough schema (owned by `plugin/skills/walkthrough/format.md`) and the review file's path and format (owned by the extension). Ariad is an open-source beta, MIT licensed. Reviewers open walkthroughs they didn't write (a stranger's PR, or an agent that read a prompt-injected issue), so walkthrough content is untrusted input.
 
-**Non-goals (for now)**: posting reviews to GitHub from the extension; diffing against historical code (always `Base` against the working tree); per-walkthrough drafts or drafts kept across Close; tracking comment positions as code changes; comment replies; up-front anchor validation; HTML sanitisation or CSP hardening; multi-root workspaces or multiple repositories; Open VSX and VS Code forks; issue trackers, glossaries or ADRs; TDD; polling for PR events; merging PRs (the developer merges); CI.
+**Non-goals (for now)**: posting reviews to GitHub from the extension; diffing against historical code (always `Base` against the working tree); per-walkthrough drafts or drafts kept across Close; tracking comment positions as code changes; comment replies; up-front anchor validation; host-side validation of webview messages; multi-root workspaces or multiple repositories; Open VSX and VS Code forks; issue trackers, glossaries or ADRs; TDD; polling for PR events; merging PRs (the developer merges); CI.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ The two halves meet at two contracts: the walkthrough schema (owned by `plugin/s
 
 - **`src/core/`** never imports `vscode`, so Vitest tests it without the extension host: walkthrough parsing and section snapshots, anchor grammar and symbol matching, discovery ranking, diff hunk ranges, and the review model, build, merge and renderers.
 - **`src/extension/`** is the extension host. It owns all state, wires git, the session, the webview view, navigation, diff mode, comments and review output.
-- **`webview/`** is a Preact app in the secondary sidebar. It only renders host state and posts intents; `src/shared/messages.ts` holds the message types.
+- **`webview/`** is a Preact app in the secondary sidebar. It only renders host state and posts intents; `src/shared/messages.ts` holds the message types. Rendering is safe by default: prose goes through markdown-it (`src/core/markdown.ts`) with no raw HTML, links or images; a CSP allows script, styles, images and fonts only from the extension bundle, so nothing loads from the network; Mermaid runs in `strict` mode.
 - **Session state** (`none`, `open` or `frozen`, with the path, the branch at open time, the page and the last parsed walkthrough), **drafts** and **section baselines** persist in `workspaceState`, so a reload reopens the same page with its comments and change markers.
 - **Git** goes only through the built-in `vscode.git` API: the branch from `repository.state`, base documents through `toGitUri` (read as `git:` documents), patches through `repository.diffWith`. No shelling out.
 - **Build**: Vite builds the webview (Preact, with Mermaid's lazy chunks under a relative base) and the CJS extension host. Extension tests run through `@vscode/test-cli` against this repo as the workspace. `.vscodeignore` is an allowlist, so the `.vsix` holds only `dist/`, `media/`, `package.json`, `README.md` and `LICENSE`.
@@ -57,11 +57,13 @@ The Ariad view lists the current branch's walkthroughs: the PR walkthrough `docs
 
 The extension reads schema 2.x walkthroughs only (any minor). An older or unversioned file is refused with `schema <v> is no longer supported; regenerate with /walkthrough`, and a newer major with `schema <v> is newer than this Ariad; update Ariad`. Otherwise the parser follows `plugin/skills/walkthrough/format.md` exactly and refuses any departure with a loud `Ariad: <path>:<line>: <problem>` error, staying on the list.
 
+Prose renders as markdown (bold, emphasis, code, lists, fenced blocks). Raw HTML, links, images, autolinks and reference definitions show as literal text.
+
 Page 0 is the summary: its paragraphs, the overview diagram, cross-cutting decisions, Manual tests (markdown, with a Copy button on each code block) and the skip list. Pages 1…N are the stops: each has one `Anchor`, a narrative, an optional diagram, decisions and weak spots. Every decision carries `Tests` (anchors or none). Entering page 0 opens the first cross-cutting decision's first anchor; entering a stop opens its `Anchor`.
 
 **Anchors** (`path`, `path#Symbol`, `path#A.B`, optionally ` (removed)`) are clickable in `Anchors:` and `Tests:` fields, skip paths and Mermaid nodes. They open in a preview tab in the active group, with the cursor on the symbol: resolved through the document symbol provider, then a regex fallback. A missing symbol warns and opens the top of the file; a missing file warns and opens nothing. `(removed)` anchors open the diff with the cursor on the base side. Only the most recent open shows its editor.
 
-**Diagrams** render with Mermaid, themed by VS Code's light or dark kind. Each node is labelled `[N] <anchor>`; clicking it goes to page N and opens that anchor. A render failure is treated like a parse error.
+**Diagrams** render with Mermaid in `strict` mode, themed by VS Code's light or dark kind. Links are stripped from the rendered SVG, so `click X href` does nothing. Each node is labelled `[N] <anchor>`; clicking it goes to page N and opens that anchor. A render failure is treated like a parse error.
 
 ### Diff mode
 
@@ -218,6 +220,7 @@ Puts the agent into a peer discussion for the rest of the session: opinions, alt
 - **One repo for both halves**: the skills moved in from a separate repo, so a contract change is one PR, and the version-sync test ties the schema to the parser. See [the merge-skills walkthrough](walkthroughs/3-feat-merge-skills.md).
 - **Skills parse-check walkthroughs with the extension's parser**, not by self-review against `format.md`, so format errors are fixed before the verifier sees them. See [the parse-check walkthrough](walkthroughs/4-feat-walkthrough-parse-check.md).
 - **`AGENTS.md` holds the rules, `CLAUDE.md` imports it**, so Claude Code and harnesses that read `AGENTS.md` natively share one set of rules. See [the merge-skills walkthrough](walkthroughs/3-feat-merge-skills.md).
+- **Walkthroughs never put a link in the panel.** Markdown links, images and Mermaid `click … href` are disabled or stripped rather than filtered by scheme, which also rules out phishing links and tracking pixels. Strict Mermaid alone still renders `href` links, hence the unwrap. See [the safe-rendering walkthrough](walkthroughs/5-fix-safe-webview-rendering.md).
 - **No TDD; tests per the project rules.** Testing is a project style decision, not a workflow step.
 - **Machine review before manual review.** `/implement` runs review, auto-respond and the walkthrough itself, so the developer's first look is at code the agents have already reviewed and fixed, guided by a walkthrough of the result.
 - **`/respond auto` never asks.** Questions become push-backs logged as weak spots, so they reach the developer through the walkthrough rather than stalling `/implement`.
