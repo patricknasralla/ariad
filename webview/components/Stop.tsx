@@ -1,15 +1,12 @@
 import type { Stop as StopModel } from "../../src/core/walkthrough/model";
 import { type Changes, stopKey } from "../../src/core/walkthrough/sections";
 import { Mermaid } from "./Mermaid";
-import {
-	AnchorLink,
-	Decision,
-	Empty,
-	Field,
-	Marker,
-	Prose,
-	WeakSpot,
-} from "./parts";
+import { AnchorPills } from "./parts/AnchorPill";
+import { Decision } from "./parts/Decision";
+import { Empty } from "./parts/Empty";
+import { Marker } from "./parts/Marker";
+import { Prose } from "./parts/Prose";
+import { WeakSpot } from "./parts/WeakSpot";
 
 export function Stop({ stop, changes }: { stop: StopModel; changes: Changes }) {
 	return (
@@ -20,10 +17,10 @@ export function Stop({ stop, changes }: { stop: StopModel; changes: Changes }) {
 					Stop {stop.number}: <Prose markdown={stop.title} />
 					<Marker change={changes[stopKey(stop.number)]} />
 				</h1>
-				<Field label="Anchor">
-					<AnchorLink anchor={stop.anchor} />
-				</Field>
-				<Prose markdown={stop.narrative} block />
+				<AnchorPills anchors={[stop.anchor]} />
+				<div class="narrative">
+					<Prose markdown={stop.narrative} block />
+				</div>
 				{stop.diagram && <Mermaid diagram={stop.diagram} />}
 			</section>
 			<h2>Decisions</h2>
