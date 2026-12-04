@@ -1,42 +1,58 @@
-import type { HostMessage } from "../../src/shared/messages";
+import type { HostMessage, ListRow } from "../../src/shared/messages";
 import { post } from "../vscode";
+import { IconButton } from "./Icon";
 
 type Props = Extract<HostMessage, { type: "list" }>;
 
+const BADGES = { emitted: "Emitted", updated: "Updated" } as const;
+
 export function List({ branch, prs, tasks }: Props) {
+	const name = branch ?? "No branch";
 	return (
 		<div class="list">
 			<header>
-				<span class="branch">{branch ?? "No branch"}</span>
-				<button
-					type="button"
-					class="icon"
+				<span class="branch" title={name}>
+					{name}
+				</span>
+				<IconButton
+					icon="refresh"
 					title="Refresh"
 					onClick={() => post({ type: "refresh" })}
-				>
-					↻
-				</button>
+				/>
+				<IconButton
+					icon="go-to-file"
+					title="Open…"
+					onClick={() => post({ type: "openPicker" })}
+				/>
 			</header>
-			<Section title="PR walkthroughs" paths={prs} />
-			<Section title="Task walkthroughs" paths={tasks} />
-			<button
-				type="button"
-				class="primary"
-				onClick={() => post({ type: "openPicker" })}
-			>
-				Open…
-			</button>
+			{prs.length === 0 && tasks.length === 0 && (
+				<p class="empty">
+					No walkthroughs on this branch.{" "}
+					<button
+						type="button"
+						class="link"
+						onClick={() => post({ type: "openPicker" })}
+					>
+						Open…
+					</button>
+				</p>
+			)}
+			<Section
+				title="PR walkthroughs"
+				rows={prs.map((path) => ({ path, badge: undefined }))}
+			/>
+			<Section title="Task walkthroughs" rows={tasks} />
 		</div>
 	);
 }
 
-function Section({ title, paths }: { title: string; paths: string[] }) {
-	if (paths.length === 0) return null;
+function Section({ title, rows }: { title: string; rows: ListRow[] }) {
+	if (rows.length === 0) return null;
 	return (
 		<section>
 			<h2>{title}</h2>
 			<ul>
-				{paths.map((path) => (
+				{rows.map(({ path, badge }) => (
 					<li key={path}>
 						<button
 							type="button"
@@ -44,7 +60,10 @@ function Section({ title, paths }: { title: string; paths: string[] }) {
 							title={path}
 							onClick={() => post({ type: "open", path })}
 						>
-							{path.slice(path.lastIndexOf("/") + 1, -".md".length)}
+							<span class="name">
+								{path.slice(path.lastIndexOf("/") + 1, -".md".length)}
+							</span>
+							{badge && <span class="marker">{BADGES[badge]}</span>}
 						</button>
 					</li>
 				))}

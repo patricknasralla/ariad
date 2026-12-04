@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseWalkthrough } from "../parse";
-import { changes, sections } from "../sections";
+import { changes, pageChange, sections } from "../sections";
 
 const fixture = readFileSync(
 	join(__dirname, "fixtures", "2-feat-team-artifacts.md"),
 	"utf8",
 );
-const baseline = sections(parseWalkthrough(fixture));
+const walkthrough = parseWalkthrough(fixture);
+const baseline = sections(walkthrough);
 
 function flags(edit: (text: string) => string) {
 	return changes(baseline, sections(parseWalkthrough(edit(fixture))));
@@ -69,5 +70,36 @@ None.`;
 					.replace("`48a8ec9`", "`1234567`"),
 			),
 		).toEqual({});
+	});
+});
+
+describe("pageChange", () => {
+	it("is undefined with no changes", () => {
+		expect(pageChange(walkthrough, {}, 0)).toBeUndefined();
+		expect(pageChange(walkthrough, {}, 3)).toBeUndefined();
+	});
+
+	it("is new when the stop's own block is new, even with other sections changed", () => {
+		expect(
+			pageChange(walkthrough, { "stop-2": "new", "D2.1": "changed" }, 2),
+		).toBe("new");
+	});
+
+	it("is changed when a new decision is on a page whose own block isn't new", () => {
+		expect(pageChange(walkthrough, { "D2.1": "new" }, 2)).toBe("changed");
+		expect(pageChange(walkthrough, { "stop-2": "changed" }, 2)).toBe("changed");
+	});
+
+	it("counts weak spots on their stop and nothing from other pages", () => {
+		expect(pageChange(walkthrough, { "W3.1": "changed" }, 3)).toBe("changed");
+		expect(pageChange(walkthrough, { "W3.1": "changed" }, 2)).toBeUndefined();
+		expect(pageChange(walkthrough, { "W3.1": "changed" }, 0)).toBeUndefined();
+	});
+
+	it("covers manual tests, skip and cross-cutting decisions on the summary", () => {
+		for (const key of ["manual-tests", "skip", "D0.1"])
+			expect(pageChange(walkthrough, { [key]: "new" }, 0)).toBe("changed");
+		expect(pageChange(walkthrough, { summary: "new" }, 0)).toBe("new");
+		expect(pageChange(walkthrough, { "D0.1": "changed" }, 1)).toBeUndefined();
 	});
 });

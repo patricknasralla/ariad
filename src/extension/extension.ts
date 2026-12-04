@@ -8,6 +8,7 @@ import { Comments, registerCommentCommands } from "./comments";
 import { registerDiffMode } from "./diff-mode";
 import { Drafts } from "./drafts";
 import { createGit } from "./git";
+import { pickPage } from "./jump-menu";
 import { openAnchor } from "./navigate";
 import { PrReview } from "./pr-review";
 import { ReviewFiles, type ReviewTarget } from "./review-files";
@@ -47,7 +48,7 @@ export async function activate(
 	// A failure (e.g. a commented file is gone) keeps the drafts. Refreshes after, so a new baseline clears the markers.
 	const runReview = (
 		mode: "task" | "pr",
-		run: (target: ReviewTarget) => Promise<void>,
+		run: (target: ReviewTarget) => Promise<unknown>,
 	) => {
 		const target = reviewTarget();
 		if (target?.walkthrough.mode !== mode) return;
@@ -82,7 +83,7 @@ export async function activate(
 			const target = reviewTarget();
 			const mode = state.cached.mode;
 			const canRestore =
-				mode === "task" && !!target && (await reviewFiles.canRestore(target));
+				mode === "task" && !!target && (await reviewFiles.hasReview(target));
 			if (count !== refreshCount) return;
 			view.post({
 				type: "walkthrough",
@@ -102,9 +103,19 @@ export async function activate(
 			return;
 		}
 		const branch = git.branch();
-		const list = await discover(root, branch);
+		const { prs, tasks } = await discover(root, branch);
+		const rows = await Promise.all(
+			tasks.map(async (path) => ({
+				path,
+				// `discover` returns no tasks without a branch.
+				badge:
+					branch === undefined
+						? undefined
+						: await reviewFiles.badge({ path, branch }),
+			})),
+		);
 		if (count === refreshCount && session.state.kind === "none")
-			view.post({ type: "list", branch, ...list });
+			view.post({ type: "list", branch, prs, tasks: rows });
 	};
 
 	const sync = async () => {
@@ -112,11 +123,31 @@ export async function activate(
 		await refresh();
 	};
 
-	const jump = () => {
+	const openFirstAnchor = () => {
 		const state = session.state;
 		if (state.kind !== "open") return;
 		const anchor = firstAnchor(state.cached, state.page);
 		if (anchor) openIn(anchor);
+	};
+
+	const goTo = async (page: number) => {
+		await session.setPage(page);
+		await refresh();
+		openFirstAnchor();
+	};
+
+	const jump = async () => {
+		const state = session.state;
+		if (state.kind !== "open") return;
+		const page = await pickPage(
+			state.cached,
+			baselines.changes(state.path, state.cached),
+			state.page,
+		);
+		// The session may have frozen, closed or switched walkthrough while the pick was open.
+		const now = session.state;
+		if (page !== undefined && now.kind === "open" && now.path === state.path)
+			await goTo(page);
 	};
 
 	// Drafts aren't kept across Close, so closing with any asks first.
@@ -137,7 +168,7 @@ export async function activate(
 	const open = async (uri: vscode.Uri) => {
 		await session.open(uri, git.branch());
 		await refresh();
-		jump();
+		openFirstAnchor();
 	};
 
 	// One watcher on the open walkthrough file, which may be outside the workspace.
@@ -161,7 +192,7 @@ export async function activate(
 		watcher.onDidChange(async () => {
 			await session.reload();
 			await refresh();
-			jump();
+			openFirstAnchor();
 		});
 		watcher.onDidCreate(sync);
 		watcher.onDidDelete(sync);
@@ -187,10 +218,10 @@ export async function activate(
 				void open(session.uri(message.path));
 				break;
 			case "page":
-				void session.setPage(message.page).then(() => {
-					void refresh();
-					jump();
-				});
+				void goTo(message.page);
+				break;
+			case "jump":
+				void jump();
 				break;
 			case "anchor":
 				openIn(message.anchor);
@@ -221,7 +252,10 @@ export async function activate(
 				void diffMode.set(message.on);
 				break;
 			case "emit":
-				runReview("task", (target) => reviewFiles.emit(target));
+				// The drafts are cleared on success, so closing needs no prompt; `runReview` refreshes into the list.
+				runReview("task", async (target) => {
+					if (await reviewFiles.emit(target)) await session.close();
+				});
 				break;
 			case "restore":
 				runReview("task", (target) => reviewFiles.restore(target));
@@ -239,17 +273,16 @@ export async function activate(
 	};
 
 	const view = new WalkthroughView(context.extensionUri, onWebviewMessage);
-	// Also tracks the review files, whose existence enables Restore.
+	// Also tracks the review files, whose existence enables Restore and sets list badges.
+	// Content changes (e.g. `/respond` editing a walkthrough) only refresh: the open file has its own watcher.
 	// Fast `mkdir -p` / `rm -r` are reported as one event on the top new or deleted
 	// folder, so the glob covers `docs` and `.agent-temp` themselves. Such a delete
 	// can take the open walkthrough with it, so it syncs the session too.
 	const watcher = vscode.workspace.createFileSystemWatcher(
 		new vscode.RelativePattern(root, "{docs,.agent-temp}/**"),
-		false,
-		true,
-		false,
 	);
 	watcher.onDidCreate(sync);
+	watcher.onDidChange(() => void refresh());
 	watcher.onDidDelete(sync);
 
 	void refresh();

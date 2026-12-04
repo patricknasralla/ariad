@@ -20,6 +20,15 @@ export function Mermaid({ diagram }: { diagram: Diagram }) {
 			suppressErrorRendering: true,
 			// Already the default; pinned so walkthrough diagrams can't add HTML labels or click scripts.
 			securityLevel: "strict",
+			// Mermaid 12's default `neo` look adds a drop shadow (a glow on the panel) and gradient node borders.
+			// Borders take the theme's own arrow colour instead.
+			themeVariables: {
+				dropShadow: "none",
+				useGradient: false,
+				nodeBorder: theme === "light" ? "#333333" : "lightgrey",
+			},
+			// Natural size, scrolling sideways, instead of shrinking wide diagrams to unreadable text.
+			flowchart: { useMaxWidth: false },
 		});
 		// The core parser owns the label grammar; match rendered labels against its nodes.
 		const nodes = new Map(

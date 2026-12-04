@@ -3,7 +3,11 @@ import type { Walkthrough } from "../../src/core/walkthrough/model";
 import type { Changes } from "../../src/core/walkthrough/sections";
 import { post } from "../vscode";
 import { Mermaid } from "./Mermaid";
-import { AnchorLink, Decision, Empty, Marker, Prose } from "./parts";
+import { AnchorPill } from "./parts/AnchorPill";
+import { Decision } from "./parts/Decision";
+import { Empty } from "./parts/Empty";
+import { Marker } from "./parts/Marker";
+import { Prose } from "./parts/Prose";
 
 export function Summary({
 	model,
@@ -23,7 +27,9 @@ export function Summary({
 				{model.context}
 			</p>
 			<Marker change={changes.summary} />
-			<Prose markdown={model.summary} block />
+			<div class="narrative">
+				<Prose markdown={model.summary} block />
+			</div>
 			<Mermaid diagram={model.diagram} />
 			<h2>Cross-cutting decisions</h2>
 			{model.decisions.length === 0 && <Empty />}
@@ -47,7 +53,7 @@ export function Summary({
 			<ul class="skip">
 				{model.skip.map((s) => (
 					<li key={s.path}>
-						<AnchorLink anchor={s.path} />: <Prose markdown={s.why} />
+						<AnchorPill anchor={s.path} /> <Prose markdown={s.why} />
 					</li>
 				))}
 			</ul>
@@ -63,8 +69,13 @@ function ManualTests({ markdown }: { markdown: string }) {
 		for (const pre of ref.current?.querySelectorAll("pre") ?? []) {
 			const button = document.createElement("button");
 			button.type = "button";
-			button.className = "copy";
-			button.textContent = "Copy";
+			button.className = "icon copy";
+			button.title = "Copy";
+			button.ariaLabel = "Copy";
+			const icon = document.createElement("span");
+			icon.className = "codicon codicon-copy";
+			icon.ariaHidden = "true";
+			button.append(icon);
 			const text = pre.querySelector("code")?.textContent ?? "";
 			button.addEventListener("click", () => post({ type: "copyCode", text }));
 			pre.append(button);
