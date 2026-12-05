@@ -1,4 +1,9 @@
-# Ariad
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/patricknasralla/ariad/raw/HEAD/docs/assets/ariad-logo-dark.png">
+    <img src="docs/assets/ariad-logo-light.png" alt="Ariad" width="320">
+  </picture>
+</h1>
 
 Ariad is a VS Code extension and a set of agent skills that help a developer take part in and review the decisions an agent makes as it writes code. Named after Ariadne, who famously provided Theseus with thread so that he could find his way back out of the labyrinth. Ariad records the decisions an agent makes as it implements. It then turns that log into a code walkthrough - a guided tour of the change. This can be stepped through in VS Code, beside the code itself. The author can then comment as they work through the walkthrough and the agent responds to the comments as a colleague would on a pull request.
 

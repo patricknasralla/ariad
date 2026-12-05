@@ -4,6 +4,7 @@
 	"description": "Guided review of agent-written code, from Ariad walkthroughs.",
 	"version": "0.1.0",
 	"publisher": "patrick-nasralla",
+	"icon": "media/ariad-icon.png",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
