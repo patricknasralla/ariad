@@ -2,7 +2,7 @@
 	"name": "ariad",
 	"displayName": "Ariad",
 	"description": "Guided review of agent-written code, from Ariad walkthroughs.",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"publisher": "patrick-nasralla",
 	"icon": "media/ariad-icon.png",
 	"license": "MIT",
@@ -15,7 +15,21 @@
 		"vscode": "^1.106.0"
 	},
 	"categories": [
-		"Other"
+		"AI",
+		"Chat",
+		"Visualization"
+	],
+	"keywords": [
+		"ai",
+		"agent",
+		"coding agent",
+		"claude",
+		"claude code",
+		"code review",
+		"review",
+		"walkthrough",
+		"pull request",
+		"decision log"
 	],
 	"extensionDependencies": [
 		"vscode.git"

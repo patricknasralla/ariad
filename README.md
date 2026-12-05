@@ -9,7 +9,11 @@ Ariad is a VS Code extension and a set of agent skills that help a developer tak
 
 The extension shows walkthroughs and collects your comments; the skills, shipped as the `ariad` Claude Code plugin, write the walkthroughs and respond to your review.
 
+<!-- TODO: demo video. -->
+
 ## Why this was built
+
+Read my full argument and thinking around this topic here: [link tbd]
 
 As agents now write code faster than people can meaningfully review it, we need to decide what practices are important and which aren't. I believe that the two most important things worth keeping are: **ownership** and **understanding**.
 
@@ -18,8 +22,6 @@ Ownership, because, in the end, someone has to be responsible. Understanding, be
 This means we should strive to maintain that the author of the code both owns and understands it. Understanding comes more easily when instead of just reading the finished article, you also get a breakdown of _why_ things are the way they are.
 
 Ariad keeps review tight and in the author's hands. The agent works in small tasks, explains each change in the order it makes sense, and reviews its own work before you see it, so your first look is at reviewed code with its reasoning beside it. This gives the author the ability to push back on decisions as well as the code, and returns some much needed agency to the process.
-
-Read my full argument and thinking around this topic here: [link tbd]
 
 ## How it works
 
@@ -57,7 +59,7 @@ One branch holds one branch spec, its tasks and one PR. Clear the agent's contex
 
 ### Extension
 
-Install **Ariad** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=patrick-nasralla.ariad), or download the `.vsix` from [GitHub Releases](https://github.com/patricknasralla/ariad/releases) and run:
+Install **Ariad** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=patrick-nasralla.ariad). In forks such as Cursor, Windsurf and VSCodium, install it from [Open VSX](https://open-vsx.org/extension/patrick-nasralla/ariad). Or download the `.vsix` from [GitHub Releases](https://github.com/patricknasralla/ariad/releases) and run:
 
 ```bash
 code --install-extension ariad-<version>.vsix
@@ -65,7 +67,7 @@ code --install-extension ariad-<version>.vsix
 
 The Ariad view opens in the secondary sidebar.
 
-Please note: Ariad is untested in forks such as VSCodium, but should work correctly.
+Please note: Ariad is untested in forks, but should work correctly.
 
 ### Skills
 
@@ -105,9 +107,6 @@ Try it on a repo you already know, with a small change:
 5. Find a decision you disagree with and comment on its code, then click **Emit**.
 6. Run `/ariad:respond`. The agent answers your comment and updates the walkthrough: the section shows a **Changed** marker, and the old choice now sits under its decision's Alternatives.
 7. Run `/ariad:finish-up` to commit.
-
-<!-- TODO: demo video. -->
-_Demo video coming soon._
 
 ### The full flow
 
