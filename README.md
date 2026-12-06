@@ -59,7 +59,7 @@ One branch holds one branch spec, its tasks and one PR. Clear the agent's contex
 
 ### Extension
 
-Install **Ariad** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=patrick-nasralla.ariad). In forks such as Cursor, Windsurf and VSCodium, install it from [Open VSX](https://open-vsx.org/extension/patrick-nasralla/ariad). Or download the `.vsix` from [GitHub Releases](https://github.com/patricknasralla/ariad/releases) and run:
+Install **Ariad** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=PatrickNasralla.ariad). In forks such as Cursor, Windsurf and VSCodium, install it from [Open VSX](https://open-vsx.org/extension/PatrickNasralla/ariad). Or download the `.vsix` from [GitHub Releases](https://github.com/patricknasralla/ariad/releases) and run:
 
 ```bash
 code --install-extension ariad-<version>.vsix
