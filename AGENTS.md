@@ -52,7 +52,7 @@ This project uses the Ariad plugin. The developer runs the skills; don't start t
 ## Git
 
 - Branch off `main` as `<type>-<description>`, e.g. `feat-add-<feature>`, `fix-<bug-description>`. No `/` in branch names.
-- `main` is the default branch for agents and every PR's base. `release` is set as GitHub's default branch only so users install from it; it takes release PRs alone. Never target, push to or open a PR against `release`.
+- `main` is the default branch for agents and every PR's base. `release` is set as GitHub's default branch only so users install from it; it takes no PRs, and is fast-forwarded to `main` at each release (see Releasing in `CONTRIBUTING.md`). Never target or open a PR against `release`, and push to it only when the developer asks for a release.
 - Commit only through `/finish-up` or when the developer asks.
 - Commit using the `/caveman-commit` skill.
 - Don't push or open a PR unless the developer asks. Running `/to-pr` counts as asking.
@@ -61,4 +61,4 @@ This project uses the Ariad plugin. The developer runs the skills; don't start t
 ## Contracts and versions
 
 - `plugin/skills/walkthrough/format.md` owns the walkthrough schema, and `src/core/walkthrough/parse.ts` parses it. Change them together: a schema-major bump in `format.md` without the matching `SCHEMA_MAJOR` fails the version-sync test, `src/core/walkthrough/__test__/schema-version.test.ts`.
-- The skills release (`plugin/.claude-plugin/plugin.json`) and extension release (`package.json`) share one version, bumped together on release: see Releasing in `CONTRIBUTING.md`. The walkthrough schema (`format.md`) and review file (its JSON `version`) are versioned independently.
+- The skills release (`plugin/.claude-plugin/plugin.json`) and extension release (`package.json`) share one version, bumped together only in the PR that cuts a release: see Releasing in `CONTRIBUTING.md`. The walkthrough schema (`format.md`) and review file (its JSON `version`) are versioned independently.
