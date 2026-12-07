@@ -128,8 +128,6 @@ Schema rules:
 
 ## Verify
 
-**Check the format** before every pass by running Ariad's parser on the walkthrough: `node <dir>/check.mjs <walkthrough path>`, where `<dir>` is the directory holding this `format.md`. It prints `ok`, or the first error as `<path>:<line>: <message>`. Fix the error and rerun until it prints `ok`. These runs don't count as passes. If `node` isn't available, skip the check and tell the developer.
-
 A **pass** is one verifier run. The **pass count** is the number of verifier runs since the last code fix; it starts at 0.
 
 For each pass, spawn one sub-agent with a fresh context window, in the foreground. Give it the inputs the skill names, and this brief, with the skill's extra check added as check 4:

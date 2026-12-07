@@ -40,7 +40,6 @@ Only `/review`, `/respond` and `/walkthrough` can be started by the agent (`/imp
 
 - **Files**: working files go in `.agent-temp/` in your repo, git-ignored. `/to-pr` also writes `docs/spec.md` and `docs/walkthroughs/`, and fixes `README.md`, `AGENTS.md` and `CLAUDE.md` where the branch made them untrue. `/set-up` writes `AGENTS.md`, `CLAUDE.md` and, if you want no AI attribution, `.claude/settings.json`. The skills also edit your code when implementing or responding to review.
 - **git**: reads status, diffs and history. `/set-up`, `/finish-up` and `/to-pr` commit. `/to-pr` merges `origin/main` and pushes; `/finish-up` pushes only if your `AGENTS.md` or `CLAUDE.md` says to.
-- **Node**: `node skills/walkthrough/check.mjs <path>` parse-checks each walkthrough. It is the Ariad extension's walkthrough parser bundled into one file; its readable source is `src/core/walkthrough/` in the repository, built with `npm run build:check`. It reads only the file it is given and has no network access. Without `node`, the check is skipped.
 - **`gh`** (`/to-pr` only): opens the pull request, edits its body, marks it ready, reads review comments and branch protection, and replies to review threads.
 - **Network**: apart from `git` pushes and `gh`, the skills send nothing anywhere themselves. `/discuss` may search the web, and sub-agents that skills send to look facts up may use your agent's web tools.
 - **Sub-agents**: `/review` and the walkthrough verifier run in fresh-context sub-agents.
