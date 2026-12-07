@@ -184,7 +184,6 @@
 	},
 	"scripts": {
 		"build": "vite build -c vite.webview.config.mts && vite build -c vite.extension.config.mts",
-		"build:check": "vite build -c vite.check.config.mts",
 		"vscode:prepublish": "npm run build"
 	},
 	"dependencies": {
