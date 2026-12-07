@@ -2,6 +2,16 @@
 
 The extension and the `ariad` Claude Code plugin share a version. See [Releasing](CONTRIBUTING.md#releasing).
 
+## 1.0.1 — 2026-12-07
+
+**Skills**
+
+- Removed the walkthrough parse check (`check.mjs`) that `/walkthrough` and `/to-pr` ran before each verifier pass. Anthropic's plugin directory accepts scripts only from Verified organisations, so the plugin now ships Markdown and JSON alone. Walkthrough format errors now show up when you open the walkthrough in Ariad, instead of being fixed by the agent first.
+
+**Next**
+
+The next release will tackle format errors from the extension side, since the plugin can't ship a checker. The walkthrough parser will be made more forgiving, so small layout slips no longer stop a walkthrough from opening.
+
 ## 1.0.0 — 2026-12-05
 
 First public release.

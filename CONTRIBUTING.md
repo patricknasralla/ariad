@@ -11,7 +11,7 @@ Using Ariad and its skills is encouraged, not required.
 ## Branches
 
 - **`main`** is the integration branch. Branch off it and open pull requests against it.
-- **`release`** is the default branch and is what users install: the plugin marketplace in this repo and Anthropic's plugin directory both serve it. It only takes release pull requests. Because it's the default, GitHub proposes it as a PR's base; change that to `main`.
+- **`release`** is the default branch and is what users install: the plugin marketplace in this repo and Anthropic's plugin directory both serve it. It takes no pull requests: at each release the maintainer fast-forwards it to `main`, so it always matches a commit on `main`. Because it's the default, GitHub proposes it as a PR's base; change that to `main`.
 
 ## Releasing
 
@@ -25,4 +25,20 @@ The extension (`package.json`) and the plugin (`plugin/.claude-plugin/plugin.jso
 
 This isn't strict semver, where a breaking change is a major bump: nothing imports Ariad as a library, so major is kept for rewrites.
 
-The walkthrough schema (`plugin/skills/walkthrough/format.md`) and the review file's JSON `version` are versioned independently. Merges to `main` don't bump versions; only releases do. There's no pre-release channel. Releases are cut and published by the maintainer.
+The walkthrough schema (`plugin/skills/walkthrough/format.md`) and the review file's JSON `version` are versioned independently. There's no pre-release channel.
+
+### Cutting a release
+
+Releases are cut and published by the maintainer.
+
+1. Bump both versions and add a `CHANGELOG.md` entry, in the last pull request of the release or in a pull request of their own. No other pull request bumps a version.
+2. Merge it to `main`.
+3. Fast-forward `release` and tag the release:
+
+   ```sh
+   git checkout main && git pull
+   git push origin main:release
+   git tag v<version> && git push origin v<version>
+   ```
+
+4. Publish the extension and resubmit the plugin.
