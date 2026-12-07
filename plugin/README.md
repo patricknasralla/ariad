@@ -2,7 +2,7 @@
 
 Agent skills for guided review of agent-written code. The agent plans with you, implements one task at a time, records the decisions it makes and turns them into a walkthrough: a guided tour of the change, with the reasoning behind each decision. You review it beside the code and comment, and the agent responds as a colleague would on a pull request.
 
-The skills write the walkthroughs; the **Ariad** VS Code extension shows them and collects your comments. Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=patrick-nasralla.ariad) or [Open VSX](https://open-vsx.org/extension/patrick-nasralla/ariad). Full documentation is in the [Ariad repository](https://github.com/patricknasralla/ariad).
+The skills write the walkthroughs; the **Ariad** VS Code extension shows them and collects your comments. Install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=PatrickNasralla.ariad) or [Open VSX](https://open-vsx.org/extension/PatrickNasralla/ariad). Full documentation is in the [Ariad repository](https://github.com/patricknasralla/ariad).
 
 ## Install
 

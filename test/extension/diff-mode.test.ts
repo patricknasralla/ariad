@@ -19,7 +19,7 @@ suite("diff mode", () => {
 	};
 
 	suiteSetup(async () => {
-		await vscode.extensions.getExtension("patrick-nasralla.ariad")?.activate();
+		await vscode.extensions.getExtension("PatrickNasralla.ariad")?.activate();
 		git = await createGit();
 	});
 	teardown(() =>
