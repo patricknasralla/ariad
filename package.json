@@ -2,7 +2,7 @@
 	"name": "ariad",
 	"displayName": "Ariad",
 	"description": "Guided review of agent-written code, from Ariad walkthroughs.",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"publisher": "PatrickNasralla",
 	"icon": "media/ariad-icon.png",
 	"license": "MIT",
